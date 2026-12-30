@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retak-lang"
+dynamic = ["version"]
+description = "An ahead-of-time compiler for the Retak language"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[project.scripts]
+retak = "retaklang.cli:main"
+
+[tool.setuptools]
+packages = ["retaklang"]
+
+[tool.setuptools.dynamic]
+version = {attr = "retaklang.__version__"}
+
+[tool.setuptools.package-data]
+retaklang = ["runtime.h"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "SIM", "PLW1510"]

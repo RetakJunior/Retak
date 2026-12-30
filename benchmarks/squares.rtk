@@ -1,0 +1,6 @@
+n = u64(arg(0))
+total: u64 = 0
+for i in range(n):
+    x = i & 65535
+    total += x * x
+print(total)

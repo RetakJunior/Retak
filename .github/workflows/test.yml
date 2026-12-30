@@ -1,0 +1,36 @@
+name: Retak tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+      - name: Install and run the packaged compiler
+        run: |
+          python -m pip install .
+          cd "$RUNNER_TEMP"
+          retak run "$GITHUB_WORKSPACE/examples/asal.rtk"
+      - name: Check generated binaries with sanitizers
+        if: matrix.cc == 'gcc' && matrix.python == '3.14'
+        env:
+          CC: gcc -fsanitize=address,undefined -fno-sanitize-recover=all
+        run: python -m unittest discover -s tests -v
