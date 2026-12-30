@@ -1,11 +1,14 @@
-class Renk:
+class Renk {
     kırmızı: u8
     yeşil: u8
     mavi: u8
+}
 
-def rgb(renk: Renk) -> u32:
+def rgb(renk: Renk) -> u32 {
     return (u32(renk.kırmızı) << 16) | (u32(renk.yeşil) << 8) | u32(renk.mavi)
+}
 
 palet = [Renk(255, 0, 0), Renk(0, 255, 0), Renk(0, 0, 255)]
-for renk in palet:
+for (renk in palet) {
     print(rgb(renk))
+}

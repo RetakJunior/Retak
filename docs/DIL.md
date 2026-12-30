@@ -1,10 +1,45 @@
-# Retak 0.2 dil kılavuzu
+# Retak 0.3 dil kılavuzu
 
-Kaynak dosyası UTF-8 biçimindedir. Bloklar girintilerle belirlenir. Yorumlar `#` ile başlar. İsimlerde Türkçe karakterler kullanılabilir.
+Kaynak dosyası UTF-8 biçimindedir. Bloklar `{` ile açılır ve `}` ile kapanır. Yorumlar `#` ile başlar. İsimlerde Türkçe karakterler kullanılabilir.
+
+## Bloklar ve koşullar
+
+0.3’te girintili 0.2 blokları derlenmez. Başlığın sonundaki `:` yerine `{` yazın ve bloğun sonuna `}` koyun. `if`, `while` ve `for` başlıklarını parantez içine alın. Tip bildirimlerindeki `:` korunur. Komutları ayrı satırlara yazın veya aynı satırda noktalı virgülle ayırın.
+
+| 0.2 başlığı | 0.3 örneği |
+| --- | --- |
+| `if n == 1:` | `if (n = 1) { print(n) }` |
+| `elif n <= 3:` | `else if (n =< 3) { print(n) }` |
+| `else:` | `else { print(0) }` |
+| `while n > 0:` | `while (n > 0) { n-- }` |
+| `for i in range(3):` | `for (i in range(3)) { print(i) }` |
+| `def kare(n: int) -> int:` | `def kare(n: int) -> int { return n * n }` |
+
+`if`, `else if`, `while` ve sayaçlı `for` koşullarında `=` eşitliği, `=<` küçük veya eşit olmayı sınar. Bu koşullarda `==` ve `<=` de çalışır. Diğer ifadelerde, örneğin `assert n == 2` veya `print(n <= 3)` içinde, karşılaştırma için `==` ve `<=` kullanın.
+
+## Sayaçlı döngüler
+
+```retak
+adet = 0
+for (i = 10, i++, i =< 100) {
+    if (i = 10) { print(i) }
+    adet++
+}
+print(adet)  # 91
+```
+
+Başlığın yazımı `for (başlangıç, adım, koşul)` şeklindedir.
+
+1. Başlangıçtaki `i = 10` ataması bir kez çalışır.
+2. Her turdan önce koşul sınanır. Yanlışsa döngü sona erer.
+3. Gövde çalışır. `continue` doğrudan adıma gider. `break` adımı atlayarak döngüden çıkar.
+4. Adım çalışır ve koşula geri dönülür. `i++`, `i--`, `i += 2` ve `i -= 2` aynı sayaç üzerinde kullanılabilir.
+
+Yeni sayaç yalnızca döngü içinde geçerlidir. Dışarıda zaten tanımlı bir sayaca atama yaparsanız son değeri döngüden sonra da görülebilir. Sayaç tam sayı olmalıdır. Örneğin `for (i: u8 = 254, i++, i =< 255) {}` son turdan sonra 256 değerine geçmeye çalıştığı için taşma hatası verir.
 
 ## Değerler ve tipler
 
-```python
+```retak
 adet = 3                  # i64
 port: u16 = 8080
 açık = True               # bool
@@ -27,7 +62,7 @@ print(etiket, port, açık, sıcaklık)
 
 İlk atama değişkenin tipini belirler. Daha sonraki atamalarda aynı tip gerekir. Sayı sabitleri beklenen tipe sığmalıdır. İki farklı tipteki değişkeni aynı işlemde kullanmak için dönüşümü açıkça yazın.
 
-```python
+```retak
 x: u8 = 200
 y: u8 = 100
 print(u16(x) + u16(y))   # 300
@@ -46,16 +81,19 @@ print(u16(x) + u16(y))   # 300
 
 ## Fonksiyonlar ve kapsam
 
-```python
-def mutlak(x: int) -> int:
-    if x < 0:
+```retak
+def mutlak(x: int) -> int {
+    if (x < 0) {
         return -x
+    }
     return x
+}
 
-def main() -> int:
+def main() -> int {
     sayı = int(arg(0)) if argc() > 0 else -10
     print(mutlak(sayı))
     return 0
+}
 ```
 
 Programı üst düzey komutlarla ya da parametresiz `main` ile başlatın. Aynı dosyada bu iki biçim bir arada kullanılamaz. `main` değer döndürmeyebilir veya `int` ya da `i32` tipinde 0–255 arasında bir çıkış kodu verebilir.
@@ -66,16 +104,19 @@ Her blok kendi değişkenlerini tanımlar. İç blok dışarıda tanımlı bir d
 
 ## Döngüler, diziler ve kayıtlar
 
-```python
-class Nokta:
+```retak
+class Nokta {
     x: i32
     y: i32
+}
 
 noktalar: Nokta[3] = [Nokta(0, 0)] * 3
-for i in range(len(noktalar)):
+for (i in range(len(noktalar))) {
     noktalar[i].x = i32(i)
-for nokta in noktalar:
+}
+for (nokta in noktalar) {
     print(nokta.x, nokta.y)
+}
 ```
 
 `class` burada yalnızca alanları olan bir kayıt tanımlar. Kurucu, alanların bildirim sırasına göre değer alır. Alanlarda kullanılan diğer kayıtlar daha önce tanımlanmalıdır. Diziler ve kayıtlar atamada, işlev çağrısında ve dönüşte kopyalanır.
@@ -83,8 +124,8 @@ for nokta in noktalar:
 Dizi indisleri sıfırdan başlar. Negatif indisler geçersizdir. Uzunluk pozitif bir tam sayı sabiti olmalıdır. `[değer] * N` ifadeyi bir kez hesaplar. `i32[3][2]` iki satır ve her satırda üç sayı tutar. `len` dizinin eleman sayısını veya geçerli UTF-8 metnin Unicode kod noktası sayısını verir. Metin sabitlerinde NUL karakteri kullanılamaz.
 
 - `range(son)`, `range(ilk, son)` ve `range(ilk, son, adım)` üst sınırı hariç tutar. Adım sıfır olamaz. Negatif adım için işaretli tam sayı gerekir.
-- `for` döngüsü aralık sınırlarını veya dizinin kopyasını girişte bir kez alır. Döngü değişkeni bloğa özeldir.
-- `while`, `break`, `continue`, `if`, `elif`, `else`, `pass` ve `a if koşul else b` desteklenir.
+- `for (öğe in kaynak)` döngüsü aralık sınırlarını veya dizinin kopyasını girişte bir kez alır. Döngü değişkeni bloğa özeldir.
+- `while`, `break`, `continue`, `if`, `else if`, `else`, `pass` ve `a if koşul else b` desteklenir.
 
 ## Hatalar ve kaynak sınırları
 
@@ -96,14 +137,15 @@ Derleyici tek bir değerin tahmini boyutunu 64 KiB ile sınırlar. Etkin çağr�
 
 Programla aynı klasördeki `hesap.rtk` dosyasında bir fonksiyon tanımlayın.
 
-```python
-def iki_katı(n: int) -> int:
+```retak
+def iki_katı(n: int) -> int {
     return n * 2
+}
 ```
 
 `main.rtk` içinde modülün tümüne veya belirli bir tanıma ad verebilirsiniz.
 
-```python
+```retak
 import hesap as h
 from hesap import iki_katı as kat
 print(h.iki_katı(4), kat(5))
@@ -117,7 +159,7 @@ print(h.iki_katı(4), kat(5))
 
 ## Dinamik listeler
 
-```python
+```retak
 notlar: list[u8] = [80, 95]
 notlar.reserve(100)
 notlar.append(90)
@@ -126,8 +168,9 @@ ortak = notlar
 ortak[0] = 85
 print(notlar[0], kopya[0])   # 85 80
 print(notlar.pop())           # 90
-for puan in notlar:
+for (puan in notlar) {
     print(puan)
+}
 notlar.clear()
 print(len(ortak))             # 0
 ```
@@ -140,11 +183,12 @@ Bir liste başka bir değişkene atanınca veya bir fonksiyona verilince aynı l
 
 ## Metin dosyaları
 
-```python
+```retak
 yol = arg(0)
-if not file_exists(yol):
+if (not file_exists(yol)) {
     write_text(yol, "İlk satır\n")
     append_text(yol, "İkinci satır\n")
+}
 print(read_text(yol))
 ```
 

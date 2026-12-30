@@ -1,14 +1,17 @@
 # ./retak run examples/fibonacci.rtk 93
-def fib(n: u64) -> u64:
-    if n == 0:
+def fib(n: u64) -> u64 {
+    if (n = 0) {
         return 0
+    }
     önceki: u64 = 0
     şimdiki: u64 = 1
-    for i in range(1, n):
+    for (i in range(1, n)) {
         toplam = önceki + şimdiki
         önceki = şimdiki
         şimdiki = toplam
+    }
     return şimdiki
+}
 
 n = u64(arg(0)) if argc() > 0 else u64(10)
 print(fib(n))

@@ -6,6 +6,7 @@ from importlib.resources import files
 
 from .expressions import Expressions
 from .model import INTEGERS, CompileError, Value, c_string, fail
+from .parser import CountedFor
 from .program import Program
 from .reductions import bulk_append, reduction_bound
 
@@ -137,6 +138,21 @@ class Compiler(Expressions):
                 test = self.expr(node.test, "bool")
                 self.emit(f"if (!{test.code}) break;")
                 self.body(node.body)
+        elif isinstance(node, CountedFor):
+            with self.scope(""):
+                self.statement(node.initial)
+                if self.locals[node.step.target.id].type not in INTEGERS:
+                    fail(node.initial, "for sayacı tam sayı olmalı")
+                # Stepping at re-entry makes continue run the step exactly once.
+                # C block exits also release managed temporaries on every path.
+                first = self.temp("bool", "true").code
+                with self.scope("while (true)", loop=True):
+                    with self.scope(f"if (!{first})"):
+                        self.statement(node.step)
+                    self.emit(f"{first} = false;")
+                    test = self.expr(node.test, "bool")
+                    self.emit(f"if (!{test.code}) break;")
+                    self.body(node.body)
         elif isinstance(node, ast.For):
             self.for_loop(node)
         elif isinstance(node, (ast.Continue, ast.Break)):

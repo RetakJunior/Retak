@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -26,6 +27,14 @@ class PackageTests(unittest.TestCase):
             name = f"Retak-{__version__}-linux"
             with zipfile.ZipFile(ROOT / "dist" / f"{name}.zip") as bundle:
                 bundle.extractall(home)
+            with zipfile.ZipFile(home / name / "retak.vsix") as vsix:
+                manifest = json.loads(vsix.read("extension/package.json"))
+                self.assertEqual(manifest["version"], __version__)
+                path = manifest["contributes"]["snippets"][0]["path"]
+                snippets = json.loads(vsix.read("extension/" + path.removeprefix("./")))
+                self.assertIn("for", [item["prefix"] for item in snippets.values()])
+                language = json.loads(vsix.read("extension/language.json"))
+                self.assertIn(["{", "}"], language["brackets"])
             installer = home / name / "install.py"
             run(sys.executable, installer)
             self.assertEqual(run("retak", "--version").stdout.strip(), f"Retak {__version__}")

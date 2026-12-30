@@ -6,17 +6,17 @@ Her program aynı girdiyi alır. Betik her çalıştırmanın çıktısını Pyt
 
 Bir ısınma turundan sonra sıra her turda tersine çevrilir. Beş çalıştırmanın medyanı raporlanır. Sürelere süreç başlatma ve çıktı yazma dâhildir. Derleme süresi hariçtir.
 
-## 0.2.0 örnek yerel sonuçları
+## 0.3.0 örnek yerel sonuçları
 
 Linux x86-64, GCC 15.2.0 ve CPython 3.14.4. Süreler milisaniye cinsindendir.
 
 | İş yükü | Girdi | C | Retak | Python | Ortak sonuç |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Öklid algoritmasıyla EBOB toplamı | 1.000.000 | 120,470 | 120,989 | 625,557 | 22200000 |
-| Düşük 16 bitin karelerinin toplamı | 10.000.000 | 8,800 | 8,942 | 825,646 | 14280135403480000 |
-| Listeyi doldurma ve XOR ile tarama | 2.000.001 | 10,979 | 10,468 | 202,946 | 2004660 |
+| Öklid algoritmasıyla EBOB toplamı | 1.000.000 | 116,946 | 117,417 | 640,546 | 22200000 |
+| Düşük 16 bitin karelerinin toplamı | 10.000.000 | 7,346 | 7,338 | 843,544 | 14280135403480000 |
+| Listeyi doldurma ve XOR ile tarama | 2.000.001 | 11,548 | 11,221 | 211,937 | 2004660 |
 
-Bu örnekler üç iş yüküyle sınırlıdır. Küçük farklar makine yüküyle değişebilir. İşlemci, derleyici ve programın yapısı süreleri etkiler.
+EBOB örneği sayaçlı `for (i: u64 = 1, i++, i < n)` döngüsünü kullanır. Diğer iki örnekte `for (i in range(n))` kullanılır. Bu ölçümler üç iş yüküyle sınırlıdır. Küçük farklar makine yüküyle değişebilir. İşlemci, derleyici ve programın yapısı süreleri etkiler.
 
 ## Denetimler ve optimizasyon
 

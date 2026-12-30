@@ -1,8 +1,10 @@
 n = u64(arg(0))
 values: list[u64] = []
-for i in range(n):
+for (i in range(n)) {
     values.append(i ^ 0x1234)
+}
 result: u64 = 0
-for value in values:
+for (value in values) {
     result ^= value
+}
 print(result)

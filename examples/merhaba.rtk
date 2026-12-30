@@ -1,4 +1,5 @@
-def selamla(isim: str) -> None:
+def selamla(isim: str) -> None {
     print("Merhaba", isim)
+}
 
 selamla(arg(0) if argc() > 0 else "Retak!")

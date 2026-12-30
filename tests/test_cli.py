@@ -14,7 +14,7 @@ class CliTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.cwd = Path(temp.name)
         self.source = self.cwd / "test file.rtk"
-        self.source.write_text("def main() -> int:\n    print(arg(0))\n    return 7\n")
+        self.source.write_text("def main() -> int {\n    print(arg(0))\n    return 7\n}\n")
 
     def invoke(self, *args, **env):
         return subprocess.run(
@@ -61,6 +61,7 @@ class CliTests(unittest.TestCase):
     def test_examples(self):
         cases = {
             "asal": "Toplam 25",
+            "sayac": "10\nAdet 91",
             "fibonacci": "55",
             "ortalama": "10",
             "renk": "16711680\n65280\n255",

@@ -1,25 +1,29 @@
 # Retak
 
-Retak, Python'a benzeyen sözdizimini statik tiplerle birleştiren, yerel makine koduna derlenen bir programlama dilidir. Kaynak dosyaları `.rtk` uzantısını kullanır.
+Retak, statik tiplerle çalışan ve yerel makine koduna derlenen bir programlama dilidir. Kaynak dosyaları `.rtk` uzantısını kullanır.
 
-**0.2.0 · Deneysel** · Linux x86-64 · GCC ve Clang
+**0.3.0 · Deneysel** · Linux x86-64 · GCC ve Clang
 
-```python
-def kareler(n: int) -> list[int]:
+```retak
+def kareler(n: int) -> list[int] {
     sonuç: list[int] = []
-    for i in range(n):
+    for (i = 0, i++, i < n) {
         sonuç.append(i * i)
+    }
     return sonuç
+}
 
 sayılar = kareler(6)
 print(sayılar.pop(), len(sayılar))  # 25 5
 ```
 
+**0.2’den geçiş** için girintili blokları `{ ... }` içine alın. `if`, `while` ve `for` başlıklarında parantez zorunludur. Eski bloklar derlenmez. [Yeni yazım ve geçiş örnekleri](docs/DIL.md#bloklar-ve-koşullar)
+
 ## Kurulum
 
 Python 3.11 veya üstü, GCC ya da Clang ve C standart kitaplığının geliştirme dosyaları gerekir. Derleyici için ek Python paketi veya yönetici izni gerekmez.
 
-**Hazır paketle** `Retak-0.2.0-linux.zip` arşivini açın. İçindeki klasörde aşağıdaki komutları çalıştırın. Yalnızca terminal kurulumu için `--vscode` seçeneğini çıkarın.
+**Hazır paketle** `Retak-0.3.0-linux.zip` arşivini açın. İçindeki klasörde aşağıdaki komutları çalıştırın. Yalnızca terminal kurulumu için `--vscode` seçeneğini çıkarın.
 
 ```bash
 python3 install.py --vscode
@@ -33,8 +37,8 @@ retak run examples/moduller/main.rtk
 git clone https://github.com/RetakJunior/Retak.git
 cd Retak
 make package
-python3 -m zipfile -e dist/Retak-0.2.0-linux.zip build/kurulum
-python3 build/kurulum/Retak-0.2.0-linux/install.py --vscode
+python3 -m zipfile -e dist/Retak-0.3.0-linux.zip build/kurulum
+python3 build/kurulum/Retak-0.3.0-linux/install.py --vscode
 ```
 
 Kurucu önce küçük bir programı derleyip çalıştırır. Ardından tek dosyalık derleyiciyi `~/.local/bin/retak` konumuna koyar. Bu dizin `PATH` içinde yoksa kabuk profilinize `export PATH="$HOME/.local/bin:$PATH"` ekleyin ve yeni bir terminal açın. Kurulumdan sonra kaynak klasörünü taşıyabilirsiniz. Kurulumsuz kullanım için depodaki `./retak` veya paketteki `python3 retak.pyz` yeterlidir.
@@ -45,7 +49,7 @@ Kurucu önce küçük bir programı derleyip çalıştırır. Ardından tek dosy
 2. Güvendiğiniz bir klasörde `merhaba.rtk` açıp `print("Merhaba Retak!")` yazın.
 3. Sağ üstteki **▶** çalıştırır, **✓** tipleri ve sözdizimini denetler. Çıktı entegre terminalde görünür. Komut paletinde `Retak` araması da yapabilirsiniz.
 
-Uzantı etkin dosyayı kaydeder ve o dosyanın klasöründe çalıştırır. Güvenilmeyen çalışma alanlarında program başlatmaz. Argüman vermek için terminali kullanın.
+`for`, `forin`, `if`, `while` ve `def` yazıp önerilerden ilgili kod şablonunu seçebilirsiniz. Uzantı etkin dosyayı kaydeder ve o dosyanın klasöründe çalıştırır. Güvenilmeyen çalışma alanlarında program başlatmaz. Argüman vermek için terminali kullanın.
 
 ## Komutlar
 
@@ -57,7 +61,19 @@ Uzantı etkin dosyayı kaydeder ve o dosyanın klasöründe çalıştırır. Gü
 | `retak build -O3 dosya.rtk -o uygulama` | Çalıştırılabilir bir dosya üretir. Varsayılan yol `build/dosya` olur. |
 | `retak emit-c dosya.rtk -o build/dosya.c` | Ara C11 kodunu kaydeder. |
 
-## 0.2 ile gelenler
+## Retak 0.3
+
+```retak
+for (i = 10, i++, i =< 100) {
+    if (i = 10) {
+        print(i)
+    }
+}
+```
+
+Başlığa sırasıyla başlangıç, adım ve koşul yazılır. `i = 10` ilk bölümde atama, `if` koşulunda eşitlik kontrolüdür. `=<` küçük veya eşit anlamına gelir. Döngü 91 tur çalışır ve yalnızca ilk turda `10` yazdırır. [Çalışan sayaç örneği](examples/sayac.rtk)
+
+## Diğer özellikler
 
 - **Yerel modüller** için `import hesap` veya `from hesap import kareler` kullanın. [İki dosyalık örnek](examples/moduller/main.rtk)
 - **Dinamik listeler** için `list[T]`, `append`, `pop`, `copy`, `clear`, `reserve` ve `len` kullanılabilir. Sabit boyutlu diziler önceki davranışını korur.
@@ -66,7 +82,7 @@ Uzantı etkin dosyayı kaydeder ve o dosyanın klasöründe çalıştırır. Gü
 
 ## Derleme ve sınırlar
 
-Retak derleyicisi Python'ın sözdizimi ayrıştırıcısını kullanır. Desteklenen yapıları ve tipleri kendi kurallarına göre denetler. C11 kodunu GCC veya Clang ile derler. Çıktı C standart kitaplığını kullanır ve Python olmadan çalışır. Clang seçmek için komutun başına `CC=clang` ekleyebilirsiniz.
+Retak blokları ve döngü başlıklarını kendi ayrıştırıcısıyla okur. İfadeleri ve tekil komutları çözümlemek için Python’ın `ast` modülünü kullanır. Desteklenen yapıları ve tipleri kendi kurallarına göre denetler. C11 kodunu GCC veya Clang ile derler. Çıktı C standart kitaplığını kullanır ve Python olmadan çalışır. Clang seçmek için komutun başına `CC=clang` ekleyebilirsiniz.
 
 Tam sayı taşmaları, indeksler, sıfıra bölme ve daraltıcı dönüşümler `-O3` ile de denetlenir. Retak ham işaretçi sunmaz. Python paketleri, ikili dosya akışları ve eşzamanlı programlama henüz desteklenmiyor. Derlenen programlar kullanıcı hesabınızın izinleriyle dosyalara erişebilir. Yalnızca güvendiğiniz programları çalıştırın.
 

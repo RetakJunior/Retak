@@ -50,19 +50,22 @@ class FeatureTests(unittest.TestCase):
         self.module(
             "pkg/scale.rtk",
             """
-            class Pair:
+            class Pair {
                 x: int
                 y: int
-            def product(p: Pair) -> int:
+            }
+            def product(p: Pair) -> int {
                 return p.x * p.y
+            }
         """,
         )
         self.module(
             "use.rtk",
             """
             from pkg.scale import Pair, product as times
-            def product(p: Pair) -> int:
+            def product(p: Pair) -> int {
                 return times(p) + 1
+            }
         """,
         )
         prog = self.compile("""
@@ -77,10 +80,10 @@ class FeatureTests(unittest.TestCase):
     def test_module_errors(self):
         self.module("a.rtk", "import b")
         self.module("b.rtk", "import a")
-        self.module("c.rtk", "def some():\n    pass")
+        self.module("c.rtk", "def some() {\n    pass\n}")
         self.module("bad.rtk", 'write_text("no", "bad")')
-        self.module("private.rtk", "def f():\n    hidden()")
-        self.module("../escape.rtk", "def outside():\n    pass")
+        self.module("private.rtk", "def f() {\n    hidden()\n}")
+        self.module("../escape.rtk", "def outside() {\n    pass\n}")
         (self.project / "external.rtk").symlink_to(self.cwd / "escape.rtk")
         for program, reason in [
             ("import a", "döngüsel"),
@@ -89,7 +92,7 @@ class FeatureTests(unittest.TestCase):
             ("import c\nc.no()", "bulunamadı"),
             ("import c\nc = 3", "zaten"),
             ("import external", "bulunamadı"),
-            ("import private\ndef hidden():\n    pass", "bilinmeyen"),
+            ("import private\ndef hidden() {\n    pass\n}", "bilinmeyen"),
             ("import c\nsome()", "bilinmeyen"),
         ]:
             with self.subTest(program=program), self.assertRaisesRegex(CompileError, reason):
@@ -97,24 +100,27 @@ class FeatureTests(unittest.TestCase):
         self.assertFalse((self.cwd / "no").exists())
 
     def test_origin(self):
-        bad = self.module("wrong.rtk", "def broken():\n    print(missing)")
+        bad = self.module("wrong.rtk", "def broken() {\n    print(missing)\n}")
         with self.assertRaises(CompileError) as caught:
             compile_source("import wrong", str(self.entry))
         self.assertIn(f"{bad}:2:11:", caught.exception.display("other", ""))
-        self.module("wrong.rtk", "def broken():\n    print(1 // 0)")
+        self.module("wrong.rtk", "def broken() {\n    print(1 // 0)\n}")
         self.execute(self.compile("import wrong\nwrong.broken()"), error=f"{bad}:2:")
 
     def test_list_operations(self):
         program = self.compile("""
-            def more(items: list[u32], n: u32) -> list[u32]:
+            def more(items: list[u32], n: u32) -> list[u32] {
                 items.reserve(n)
-                for i in range(n):
+                for (i in range(n)) {
                     items.append(i)
+                }
                 return items
+            }
             a: list[u32] = []
             alias = more(a, 5)
-            for i in range(5, 10000):
+            for (i in range(5, 10000)) {
                 a.append(u32(i))
+            }
             b = a.copy()
             a[0] = 3
             alias[1] += a.pop()
@@ -122,8 +128,9 @@ class FeatureTests(unittest.TestCase):
             alias.clear()
             print(len(a))
             total: u64 = 0
-            for item in b:
+            for (item in b) {
                 total += u64(item)
+            }
             print(total)
             words = list[str]()
             words.append("ok")
@@ -133,25 +140,29 @@ class FeatureTests(unittest.TestCase):
 
     def test_managed_values(self):
         program = self.compile("""
-            class Box:
+            class Box {
                 names: list[str]
                 key: str
-            def make(path: str) -> Box:
+            }
+            def make(path: str) -> Box {
                 s = read_text(path)
                 names: list[str] = [s, "ignored", s]
                 return Box(names, s)
-            def name(b: Box) -> str:
+            }
+            def name(b: Box) -> str {
                 b.names[0] = b.names.pop()
                 return b.names[0] if True else ""
+            }
             write_text("v", "değer")
             boxes: list[Box] = []
-            for i in range(300):
+            for (i in range(300)) {
                 b = make("v")
                 v = [b] * 2
                 v[0] = v[1]
                 boxes.append(v[0])
                 b.key = "other"
                 boxes[i].key = name(boxes[i])
+            }
             a = boxes.copy()
             boxes.clear()
             print(a[290].key, a[299].names[0])
@@ -166,10 +177,12 @@ class FeatureTests(unittest.TestCase):
 
     def test_reallocation_during_indexing(self):
         exe = self.compile("""
-            def grow(items: list[int]) -> int:
-                for i in range(10000):
+            def grow(items: list[int]) -> int {
+                for (i in range(10000)) {
                     items.append(i)
+                }
                 return 42
+            }
             a: list[int] = [7]
             a[0] += grow(a)
             print(a[0], a[0] + grow(a))
@@ -180,22 +193,24 @@ class FeatureTests(unittest.TestCase):
         exe = self.compile("""
             a: list[int] = [1, 2]
             i = int(arg(0))
-            if i == 0:
+            if (i = 0) {
                 a[1] = a.pop()
-            elif i == 1:
+            } else if (i = 1) {
                 print(a[-1])
-            elif i == 2:
+            } else if (i = 2) {
                 a[1] += a.pop()
-            elif i == 3:
+            } else if (i = 3) {
                 a.clear()
                 a.pop()
-            elif i == 4:
+            } else if (i = 4) {
                 a.reserve(-1)
-            elif i == 5:
-                for x in a:
+            } else if (i = 5) {
+                for (x in a) {
                     a.clear()
-            else:
+                }
+            } else {
                 a.reserve(u64(18446744073709551615))
+            }
         """)
         for i, reason in enumerate(
             ["sınır", "sınır", "sınır", "boş liste", "kapasite", "uzunluğu", "kapasite"]
@@ -274,9 +289,10 @@ class FeatureTests(unittest.TestCase):
         source = """
             total = u32(arg(0))
             n = u32(arg(1))
-            for i in range(n):
+            for (i in range(n)) {
                 x = i & 255
                 total += x * x
+            }
             print(total)
         """
         self.assertIn("UINT32_MAX -", compile_source(textwrap.dedent(source)))
@@ -301,8 +317,9 @@ class FeatureTests(unittest.TestCase):
             n = int(arg(0))
             a: list[int] = [99] * 2
             alias = a
-            for i in range(n):
+            for (i in range(n)) {
                 a.append(i ^ 7)
+            }
             print(len(alias), a[0], alias.pop())
         """
         for level in ("0", "3"):
@@ -313,8 +330,9 @@ class FeatureTests(unittest.TestCase):
         self.execute(
             self.compile("""
             a: list[int] = []
-            for i in range(u64(18446744073709551615)):
+            for (i in range(u64(18446744073709551615))) {
                 a.append(0)
+            }
         """),
             error="kapasite",
         )
@@ -324,8 +342,9 @@ class FeatureTests(unittest.TestCase):
             n = int(arg(0))
             words: list[str] = ["merhaba"] * n
             print(len(words))
-            if n > 0:
+            if (n > 0) {
                 print(words.pop())
+            }
         """)
         self.assertEqual(self.execute(exe, "12"), "12\nmerhaba\n")
         self.assertEqual(self.execute(exe, "0"), "0\n")
@@ -335,12 +354,34 @@ class FeatureTests(unittest.TestCase):
         exe = self.compile("""
             write_text("v", "veri")
             x: list[list[str]] = []
-            for i in range(100):
+            for (i in range(100)) {
                 x.append([read_text("v")] * 3)
-            if argc() == 0:
+            }
+            if (argc() = 0) {
                 print(x[0][0])
-            else:
+            } else {
                 read_text("missing")
+            }
         """)
         self.assertEqual(self.execute(exe), "veri\n")
         self.execute(exe, "stop", error="missing")
+
+    def test_counted_loop_module(self):
+        path = self.module(
+            "say.rtk",
+            """\
+            def son(n: u8) -> u8 {
+                for (s: u8 = 0, s++, s =< n) {
+                    if (s = 10) { return s }
+                }
+                return 0
+            }
+            """,
+        )
+        exe = self.compile("import say\nprint(say.son(9), say.son(255))")
+        self.assertEqual(self.execute(exe), "0 10\n")
+        self.module("say.rtk", "def son():\n    pass")
+        with self.assertRaises(CompileError) as caught:
+            self.compile("import say")
+        self.assertIn(f"{path}:1:1:", caught.exception.display("other", ""))
+        self.assertIn("def f(", str(caught.exception))

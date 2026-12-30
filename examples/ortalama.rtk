@@ -1,7 +1,9 @@
-def ortalama(veri: f64[4]) -> f64:
+def ortalama(veri: f64[4]) -> f64 {
     toplam: f64 = 0
-    for değer in veri:
+    for (değer in veri) {
         toplam += değer
+    }
     return toplam / f64(len(veri))
+}
 
 print(ortalama([12.5, 11.5, 7.0, 9.0]))

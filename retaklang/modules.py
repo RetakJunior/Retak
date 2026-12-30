@@ -3,21 +3,8 @@
 import ast
 from pathlib import Path
 
-from .model import BUILTINS, CompileError, fail
-
-
-def parse(source: str, filename: str) -> ast.Module:
-    try:
-        tree = ast.parse(source, mode="exec")
-    except SyntaxError as error:
-        prefix = (error.text or "")[: max(0, (error.offset or 1) - 1)]
-        raise CompileError(
-            error.msg, error.lineno or 1, len(prefix.encode()), (filename, source)
-        ) from None
-    for node in ast.walk(tree):
-        if hasattr(node, "lineno"):
-            node.origin = (filename, source)
-    return tree
+from .model import BUILTINS, fail
+from .parser import parse
 
 
 class Qualify(ast.NodeTransformer):

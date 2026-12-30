@@ -37,7 +37,9 @@ def main():
         shutil.copyfile(source, candidate)
         candidate.chmod(0o755)
         test = Path(tmp) / "deneme.rtk"
-        test.write_text('print("Retak hazır")\n', encoding="utf-8")
+        test.write_text(
+            'for (i = 1, i++, i =< 1) { if (i = 1) { print("Retak hazır") } }\n', encoding="utf-8"
+        )
         subprocess.run([candidate, "run", test], check=True, cwd=tmp)
         candidate.replace(target)
     print(target)

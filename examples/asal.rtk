@@ -1,14 +1,18 @@
 # Eratosthenes kalburu ile 100'den küçük asal sayılar
-def main() -> int:
+def main() -> int {
     asal: bool[100] = [True] * 100
     adet = 0
-    for n in range(2, len(asal)):
-        if not asal[n]:
+    for (n = 2, n++, n < len(asal)) {
+        if (not asal[n]) {
             continue
+        }
         print(n)
         adet += 1
-        for kat in range(n * n, len(asal), n):
+        for (kat = n * n, kat += n, kat < len(asal)) {
             asal[kat] = False
+        }
+    }
     assert adet == 25
     print("Toplam", adet)
     return 0
+}
