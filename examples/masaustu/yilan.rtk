@@ -1,0 +1,157 @@
+# Filiz • 24 × 16 hücreli oyun. Gövde kuyruktan başa doğru tutulur.
+import retak.desktop as ui
+
+class Hücre {
+    x: int
+    y: int
+}
+
+def başlangıç() -> list[Hücre] {
+    gövde: list[Hücre] = []
+    for (x in range(4, 9)) { gövde.append(Hücre(x, 11)) }
+    for (y in range(10, 6, -1)) { gövde.append(Hücre(8, y)) }
+    for (x in range(9, 14)) { gövde.append(Hücre(x, 7)) }
+    return gövde
+}
+
+def dolu(gövde: list[Hücre], x: int, y: int, ilk: int) -> bool {
+    for (i in range(ilk, len(gövde))) {
+        if (gövde[i].x = x and gövde[i].y = y) { return True }
+    }
+    return False
+}
+
+# Boş hücrelerden birini seç. Son hücrede de sonlu sayıda adım yeter.
+def meyve(gövde: list[Hücre]) -> Hücre {
+    sıra = ui.time_ms() % (384 - len(gövde))
+    for (y in range(16)) {
+        for (x in range(24)) {
+            if (not dolu(gövde, x, y, 0)) {
+                if (sıra = 0) { return Hücre(x, y) }
+                sıra--
+            }
+        }
+    }
+    return Hücre(-1, -1)
+}
+
+def elma(x: int, y: int) {
+    ui.circle(x, y + 1, 12, 0x672F42)
+    ui.circle(x, y, 10, 0xFF656B)
+    ui.circle(x - 3, y - 3, 3, 0xFFC6A9)
+    ui.line(x, y - 9, x + 5, y - 14, 4, 0xB8F580)
+}
+
+def çiz(gövde: list[Hücre], dx: int, dy: int) {
+    for (i in range(len(gövde))) {
+        x = 45 + gövde[i].x * 26
+        y = 109 + gövde[i].y * 26
+        if (i > 0) {
+            ui.line(45 + gövde[i - 1].x * 26, 109 + gövde[i - 1].y * 26, x, y, 16, 0x52B89D)
+        }
+        if (i = len(gövde) - 1) {
+            ui.rect(x - 13, y - 13, 26, 26, 10, 0xD1FF85)
+            for (z in range(-6, 7, 12)) {
+                ui.circle(x + 5 * dx + z * dy, y + 5 * dy + z * dx, 3, 0x0F2524)
+            }
+        } else {
+            ui.rect(x - 11, y - 11, 22, 22, 8, 0x7CE2AC if i % 2 == 0 else 0x65D4AC)
+            ui.circle(x - 3, y - 4, 3, 0xA5F2BE)
+        }
+    }
+}
+
+ui.window("Filiz · Retak", 688, 592)
+gövde = başlangıç()
+yem = Hücre(18, 7)
+dx = 1
+dy = 0
+yeniX = 1
+yeniY = 0
+puan = 0
+rekor = 0
+# 0 hazır, 1 hareket, 2 duraklama, 3 çarpışma, 4 zafer
+durum = 0
+son = ui.time_ms()
+while (ui.frame(60)) {
+    if (ui.pressed("Escape")) { break }
+    if (ui.pressed("r") or (durum >= 3 and ui.pressed("space"))) {
+        gövde = başlangıç()
+        yem = Hücre(18, 7)
+        dx = 1; dy = 0; yeniX = 1; yeniY = 0
+        puan = 0
+        durum = 0
+    } else if (ui.pressed("space")) {
+        durum = 2 if durum == 1 else 1
+        son = ui.time_ms()
+    }
+    if (durum = 0 or durum = 1) {
+        if (dx = 0 and (ui.pressed("Left") or ui.pressed("a"))) {
+            yeniX = -1; yeniY = 0
+        } else if (dx = 0 and (ui.pressed("Right") or ui.pressed("d"))) {
+            yeniX = 1; yeniY = 0
+        } else if (dy = 0 and (ui.pressed("Up") or ui.pressed("w"))) {
+            yeniX = 0; yeniY = -1
+        } else if (dy = 0 and (ui.pressed("Down") or ui.pressed("s"))) {
+            yeniX = 0; yeniY = 1
+        }
+        if (durum = 0 and (yeniY != 0 or ui.pressed("Right") or ui.pressed("d"))) {
+            durum = 1
+            son = ui.time_ms()
+        }
+    }
+    hız = 154 - puan * 5 if puan < 18 else 64
+    if (durum = 1 and ui.time_ms() - son >= hız) {
+        son = ui.time_ms()
+        dx = yeniX; dy = yeniY
+        baş = gövde[len(gövde) - 1]
+        x = baş.x + dx; y = baş.y + dy
+        büyü = x == yem.x and y == yem.y
+        if (x < 0 or x >= 24 or y < 0 or y >= 16 or dolu(gövde, x, y, 0 if büyü else 1)) {
+            durum = 3
+        } else if (büyü) {
+            gövde.append(Hücre(x, y))
+            puan++
+            if (puan > rekor) { rekor = puan }
+            if (len(gövde) = 384) { durum = 4 } else { yem = meyve(gövde) }
+        } else {
+            for (i in range(1, len(gövde))) { gövde[i - 1] = gövde[i] }
+            gövde[len(gövde) - 1] = Hücre(x, y)
+        }
+    }
+
+    ui.clear(0x0B1D20)
+    ui.rect(32, 26, 40, 40, 12, 0xC6FF85)
+    ui.rect(42, 36, 20, 20, 7, 0x143B32)
+    ui.circle(55, 42, 2, 0xC6FF85)
+    ui.circle(55, 50, 2, 0xC6FF85)
+    ui.text(86, 58, "Filiz", 34, 0xEEFAF4)
+    ui.text(420, 52, "PUAN", 14, 0xA2C4BA)
+    ui.number(474, 55, puan, 24, 0xC6FF85)
+    ui.text(544, 52, "REKOR", 14, 0xA2C4BA)
+    ui.number(610, 55, rekor, 24, 0xEEFAF4)
+    ui.rect(29, 93, 630, 422, 15, 0x31554F)
+    ui.rect(32, 96, 624, 416, 12, 0x132E30)
+    for (s in range(16)) {
+        for (k in range(24)) { ui.circle(45 + 26 * k, 109 + 26 * s, 2, 0x254744) }
+    }
+    if (durum != 4) { elma(45 + yem.x * 26, 109 + yem.y * 26) }
+    çiz(gövde, dx, dy)
+    if (durum != 1) {
+        ui.rect(165, 153, 358, 75, 16, 0x0B1D20)
+        if (durum = 0) {
+            ui.text(225, 199, "Boşluk ile başla", 28, 0xC6FF85)
+        } else if (durum = 2) {
+            ui.text(247, 199, "Duraklatıldı", 28, 0xF9DB8A)
+        } else if (durum = 3) {
+            ui.text(260, 199, "Oyun bitti", 30, 0xFF898B)
+        } else {
+            ui.text(255, 199, "Kazandın!", 30, 0xC6FF85)
+        }
+    }
+    ui.text(34, 557, "Oklar / WASD   Yön", 15, 0xC0D9D3)
+    ui.text(236, 557, "Boşluk   Dur / Devam", 15, 0xC0D9D3)
+    ui.text(460, 557, "R   Sıfırla", 15, 0xC0D9D3)
+    ui.text(580, 557, "Esc   Çık", 15, 0xC0D9D3)
+}
+ui.close()

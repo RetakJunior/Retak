@@ -1,10 +1,10 @@
-# Retak 0.3 dil kılavuzu
+# Retak 0.4 dil kılavuzu
 
 Kaynak dosyası UTF-8 biçimindedir. Bloklar `{` ile açılır ve `}` ile kapanır. Yorumlar `#` ile başlar. İsimlerde Türkçe karakterler kullanılabilir.
 
 ## Bloklar ve koşullar
 
-0.3’te girintili 0.2 blokları derlenmez. Başlığın sonundaki `:` yerine `{` yazın ve bloğun sonuna `}` koyun. `if`, `while` ve `for` başlıklarını parantez içine alın. Tip bildirimlerindeki `:` korunur. Komutları ayrı satırlara yazın veya aynı satırda noktalı virgülle ayırın.
+0.3’ten itibaren girintili 0.2 blokları derlenmez. Başlığın sonundaki `:` yerine `{` yazın ve bloğun sonuna `}` koyun. `if`, `while` ve `for` başlıklarını parantez içine alın. Tip bildirimlerindeki `:` korunur. Komutları ayrı satırlara yazın veya aynı satırda noktalı virgülle ayırın.
 
 | 0.2 başlığı | 0.3 örneği |
 | --- | --- |
@@ -132,6 +132,10 @@ Dizi indisleri sıfırdan başlar. Negatif indisler geçersizdir. Uzunluk poziti
 `retak check` sözdizimi ve tip hatalarını dosya, satır ve sütunla bildirir. Çalışma anında tespit edilen taşma, sıfıra bölme, sonlu olmayan kayan noktalı sonuç, geçersiz indeks ve başarısız doğrulama hataları dosya ve satırla bildirilir. Program 1 koduyla durur.
 
 Derleyici tek bir değerin tahmini boyutunu 64 KiB ile sınırlar. Etkin çağrılar toplam 1 MiB hesaplama bütçesi paylaşır. Bütçeye parametreler, yerel ve geçici değerler ile çağrı başına 1 KiB dâhildir. Bu sınır özyinelemeyi kısıtlar. Gerçek yığın kullanımı C derleyicisine ve platforma bağlıdır. Döngülere süre sınırı uygulanmaz.
+
+## Masaüstü ve oyun
+
+Linux üzerinde `import retak.desktop as ui` ile yerleşik masaüstü modülünü kullanın. [Masaüstü kılavuzu](MASAUSTU.md) ilk pencereyi, klavye ve fare olaylarını, 2B çizimleri ve bileşenleri gösterir.
 
 ## Modüller
 

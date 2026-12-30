@@ -17,3 +17,10 @@ sanitize:
 .PHONY: package
 package:
 	$(PYTHON) tools/package.py
+
+.PHONY: desktop test-desktop
+desktop:
+	$(PYTHON) tools/desktop_package.py
+
+test-desktop: desktop
+	xvfb-run -a $(PYTHON) tests/desktop_smoke.py

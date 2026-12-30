@@ -4,6 +4,7 @@ import ast
 from contextlib import contextmanager
 from importlib.resources import files
 
+from .desktop import MARKER
 from .expressions import Expressions
 from .model import INTEGERS, CompileError, Value, c_string, fail
 from .parser import CountedFor
@@ -307,7 +308,10 @@ class Compiler(Expressions):
             raise CompileError("üst düzey yerel değerler çağrı bütçesini aşıyor")
         prototypes.append(f"enum {{ rk_script_cost = {self.storage} }};")
         runtime = files("retaklang").joinpath("runtime.h").read_text(encoding="utf-8")
-        return "\n".join(
+        if self.desktop:
+            for header in ("desktop_abi.h", "desktop.h"):
+                runtime += "\n" + files("retaklang").joinpath(header).read_text(encoding="utf-8")
+        return (MARKER if self.desktop else "") + "\n".join(
             [
                 f"#define RK_SOURCE {c_string(filename)}",
                 runtime,

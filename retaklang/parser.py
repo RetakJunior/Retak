@@ -211,7 +211,7 @@ class Parser:
     def block(self, tokens):
         first = tokens[0]
         if not self.at("{") or tokens[-1].string == ":":
-            self.error(first, "Retak 0.3 blok biçimi: " + HEADERS[first.string])
+            self.error(first, "Retak blok biçimi: " + HEADERS[first.string])
         opening = self.take()[0]
         body = self.statements()
         if not self.at("}"):
@@ -237,7 +237,7 @@ class Parser:
             elif token.string in (")", "]"):
                 depth -= 1
             if depth == 0 and (token.string == ":" or kind not in ("def", "class")):
-                self.error(first, "Retak 0.3 blok biçimi: " + HEADERS[kind])
+                self.error(first, "Retak blok biçimi: " + HEADERS[kind])
         if kind in ("def", "class"):
             body = self.block(tokens)
             if kind == "class" and not body:
@@ -248,7 +248,7 @@ class Parser:
             node.body = body
             return node
         if len(tokens) < 4 or tokens[1].string != "(" or tokens[-1].string != ")":
-            self.error(first, "Retak 0.3 blok biçimi: " + HEADERS[kind])
+            self.error(first, "Retak blok biçimi: " + HEADERS[kind])
         body = self.block(tokens)
         if kind == "for":
             return self.locate(self.loop(tokens[1:], body), first)

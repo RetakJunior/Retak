@@ -42,3 +42,22 @@ jobs:
         with:
           name: Retak-linux
           path: dist/Retak-*-linux.zip
+
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install desktop test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev xvfb xauth xdotool python3-xlib fonts-dejavu-core
+      - name: Check against GTK system headers
+        run: |
+          python3 retak emit-c examples/masaustu/yilan.rtk -o build/yilan.c
+          gcc -std=c11 -DRK_GTK_HEADERS -Werror -fsyntax-only $(pkg-config --cflags gtk+-3.0) build/yilan.c
+      - name: Exercise desktop packages and input in Xvfb
+        run: make test-desktop PYTHON=/usr/bin/python3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Retak-desktop-linux
+          path: dist/Retak-*-masaustu-linux-x86_64.tar.gz

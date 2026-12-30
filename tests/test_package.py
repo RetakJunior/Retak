@@ -33,11 +33,15 @@ class PackageTests(unittest.TestCase):
                 path = manifest["contributes"]["snippets"][0]["path"]
                 snippets = json.loads(vsix.read("extension/" + path.removeprefix("./")))
                 self.assertIn("for", [item["prefix"] for item in snippets.values()])
+                self.assertIn("pencere", [item["prefix"] for item in snippets.values()])
                 language = json.loads(vsix.read("extension/language.json"))
                 self.assertIn(["{", "}"], language["brackets"])
             installer = home / name / "install.py"
             run(sys.executable, installer)
             self.assertEqual(run("retak", "--version").stdout.strip(), f"Retak {__version__}")
+            for app in ("liste", "yilan"):
+                example = home / name / f"examples/masaustu/{app}.rtk"
+                self.assertIn("gtk_init_check", run("retak", "emit-c", example).stdout)
             example = home / name / "examples/moduller/main.rtk"
             self.assertIn("Kalan 5", run("retak", "run", example).stdout)
             run("retak", "build", example, "-o", "my app")

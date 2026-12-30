@@ -75,6 +75,7 @@ def main():
         for file in [
             ROOT / "README.md",
             ROOT / "docs/DIL.md",
+            ROOT / "docs/MASAUSTU.md",
             ROOT / "benchmarks/README.md",
             *sorted((ROOT / "examples").rglob("*.rtk")),
         ]:

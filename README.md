@@ -2,7 +2,7 @@
 
 Retak, statik tiplerle çalışan ve yerel makine koduna derlenen bir programlama dilidir. Kaynak dosyaları `.rtk` uzantısını kullanır.
 
-**0.3.0 · Deneysel** · Linux x86-64 · GCC ve Clang
+**0.4.0 · Deneysel** · Linux x86-64 · GCC ve Clang
 
 ```retak
 def kareler(n: int) -> list[int] {
@@ -23,7 +23,7 @@ print(sayılar.pop(), len(sayılar))  # 25 5
 
 Python 3.11 veya üstü, GCC ya da Clang ve C standart kitaplığının geliştirme dosyaları gerekir. Derleyici için ek Python paketi veya yönetici izni gerekmez.
 
-**Hazır paketle** `Retak-0.3.0-linux.zip` arşivini açın. İçindeki klasörde aşağıdaki komutları çalıştırın. Yalnızca terminal kurulumu için `--vscode` seçeneğini çıkarın.
+**Hazır paketle** `Retak-0.4.0-linux.zip` arşivini açın. İçindeki klasörde aşağıdaki komutları çalıştırın. Yalnızca terminal kurulumu için `--vscode` seçeneğini çıkarın.
 
 ```bash
 python3 install.py --vscode
@@ -37,8 +37,8 @@ retak run examples/moduller/main.rtk
 git clone https://github.com/RetakJunior/Retak.git
 cd Retak
 make package
-python3 -m zipfile -e dist/Retak-0.3.0-linux.zip build/kurulum
-python3 build/kurulum/Retak-0.3.0-linux/install.py --vscode
+python3 -m zipfile -e dist/Retak-0.4.0-linux.zip build/kurulum
+python3 build/kurulum/Retak-0.4.0-linux/install.py --vscode
 ```
 
 Kurucu önce küçük bir programı derleyip çalıştırır. Ardından tek dosyalık derleyiciyi `~/.local/bin/retak` konumuna koyar. Bu dizin `PATH` içinde yoksa kabuk profilinize `export PATH="$HOME/.local/bin:$PATH"` ekleyin ve yeni bir terminal açın. Kurulumdan sonra kaynak klasörünü taşıyabilirsiniz. Kurulumsuz kullanım için depodaki `./retak` veya paketteki `python3 retak.pyz` yeterlidir.
@@ -61,7 +61,20 @@ Kurucu önce küçük bir programı derleyip çalıştırır. Ardından tek dosy
 | `retak build -O3 dosya.rtk -o uygulama` | Çalıştırılabilir bir dosya üretir. Varsayılan yol `build/dosya` olur. |
 | `retak emit-c dosya.rtk -o build/dosya.c` | Ara C11 kodunu kaydeder. |
 
-## Retak 0.3
+## Retak 0.4 ile masaüstü ve oyun
+
+`retak.desktop` modülü Linux’ta pencere, klavye, fare, 2B çizim, düğme ve metin alanı sağlar. Bu modülü kullanan programlar için GTK 3 ve Cairo gerekir. VS Code’da `pencere` şablonuyla başlayabilirsiniz.
+
+```bash
+retak run examples/masaustu/liste.rtk
+retak run examples/masaustu/yilan.rtk
+```
+
+[Bugün](examples/masaustu/liste.rtk) tek oturumluk görev listesidir. [Filiz](examples/masaustu/yilan.rtk) bir Yılan oyunudur. Boşlukla başlayın, oklar veya WASD ile yön değiştirin. [Masaüstü kılavuzu](docs/MASAUSTU.md) pencere örneğini ve tüm çağrıları içerir.
+
+Kaynak depoda `make desktop` iki programı derleyip `dist/Retak-0.4.0-masaustu-linux-x86_64.tar.gz` arşivine koyar. Arşivi açtıktan sonra `./liste` veya `./yilan` çalıştırın. Bu dosyalar Retak kurulmadan da açılır.
+
+## Bloklar ve döngüler
 
 ```retak
 for (i = 10, i++, i =< 100) {
@@ -91,3 +104,5 @@ Tam sayı taşmaları, indeksler, sıfıra bölme ve daraltıcı dönüşümler 
 ## Geliştirme
 
 `make test` testleri çalıştırır. `make sanitize` AddressSanitizer ve UndefinedBehaviorSanitizer kullanır. `make examples` örnekleri derler. `make bench` aynı işleri Retak, C ve Python ile çalıştırıp çıktıları doğrular. Sanal ortamda geliştirme için `python3 -m pip install .` da kullanılabilir.
+
+`make test-desktop` uygulamaları arşivden çıkarıp sanal ekranda çalıştırır. Test için Xvfb, xauth, xdotool ve Python Xlib gerekir.

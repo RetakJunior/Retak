@@ -1,4 +1,18 @@
 {
+  "Masaüstü penceresi": {
+    "prefix": "pencere",
+    "body": [
+      "import retak.desktop as ui",
+      "",
+      "ui.window(\"${1:Retak}\", ${2:640}, ${3:400})",
+      "while (ui.frame(60)) {",
+      "\tif (ui.pressed(\"Escape\")) { break }",
+      "\tui.clear(0x132E30)",
+      "\tui.text(32, 60, \"${0:Merhaba!}\", 28, 0xC6FF85)",
+      "}",
+      "ui.close()"
+    ]
+  },
   "Sayaçlı döngü": {
     "prefix": "for",
     "body": ["for (${1:i} = ${2:10}, $1++, $1 =< ${3:100}) {", "\t$0", "}"],

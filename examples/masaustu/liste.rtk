@@ -1,0 +1,105 @@
+# Tek oturumluk günlük liste. Enter ile ekle, satıra tıklayarak tamamla.
+import retak.desktop as ui
+
+def tik(x: int, y: int) {
+    ui.circle(x, y, 11, 0x2059D2)
+    ui.line(x - 5, y, x - 1, y + 4, 2, 0xFFFFFF)
+    ui.line(x - 2, y + 4, x + 5, y - 4, 2, 0xFFFFFF)
+}
+
+ui.window("Bugün · Retak", 556, 526)
+alan = ui.input(32, 118, 380, 44, "Yeni görev")
+ekle = ui.button(424, 118, 100, 44, "Ekle")
+ui.primary(ekle)
+ui.focus(alan)
+
+görevler: list[str] = []
+bitti: bool[5] = [False] * 5
+uyarı = ""
+while (ui.frame(30)) {
+    if (ui.pressed("Escape")) { break }
+    if (ui.activated(ekle) or ui.activated(alan)) {
+        yazı = ui.value(alan)
+        if (len(yazı) = 0) {
+            uyarı = "Önce bir görev yaz."
+        } else if (len(yazı) > 27) {
+            uyarı = "En çok 27 karakter yazabilirsin."
+        } else if (len(görevler) = 5) {
+            uyarı = "Liste dolu. Bitenleri temizleyebilirsin."
+        } else {
+            görevler.append(yazı)
+            ui.set_value(alan, "")
+            uyarı = ""
+        }
+        ui.focus(alan)
+    }
+
+    x = ui.mouse_x()
+    y = ui.mouse_y()
+    tık = ui.clicked()
+    temizle = x >= 354 and x < 524 and y >= 459 and y < 501
+    if (tık and temizle) {
+        kalan: list[str] = []
+        for (i in range(len(görevler))) {
+            if (not bitti[i]) { kalan.append(görevler[i]) }
+        }
+        görevler = kalan
+        bitti = [False] * 5
+        uyarı = ""
+    }
+
+    ui.clear(0xF3F6FC)
+    ui.rect(32, 30, 46, 46, 14, 0x2059D2)
+    ui.line(44, 53, 52, 61, 4, 0xFFFFFF)
+    ui.line(50, 61, 67, 44, 4, 0xFFFFFF)
+    ui.text(93, 64, "Bugün", 32, 0x17284A)
+    ui.rect(32, 94, 492, 5, 2, 0xDAE2F1)
+    tamam = 0
+    for (i in range(len(görevler))) {
+        üst = 183 + i * 54
+        üzerinde = x >= 32 and x < 524 and y >= üst and y < üst + 47
+        if (tık and üzerinde) {
+            bitti[i] = not bitti[i]
+            uyarı = ""
+        }
+        ui.rect(32, üst, 492, 47, 10, 0xE4EDFF if üzerinde else 0xFFFFFF)
+        if (bitti[i]) {
+            tamam++
+            tik(57, üst + 24)
+        } else {
+            ui.circle(57, üst + 24, 11, 0xB5C3DA)
+            ui.circle(57, üst + 24, 9, 0xFFFFFF)
+        }
+        ui.text(80, üst + 30, görevler[i], 15, 0x677C9A if bitti[i] else 0x17284A)
+    }
+    if (len(görevler) = 0) {
+        ui.rect(32, 183, 492, 263, 16, 0xFFFFFF)
+        ui.circle(278, 270, 42, 0xE8F0FF)
+        ui.rect(257, 244, 42, 52, 6, 0x2059D2)
+        ui.rect(260, 247, 36, 46, 4, 0xFFFFFF)
+        for (j in range(3)) {
+            tikY = 259 + j * 11
+            ui.circle(268, tikY, 2, 0x2059D2)
+            ui.line(274, tikY, 289, tikY, 2, 0x97B7FF)
+        }
+        ui.text(159, 352, "Bugün neler var?", 24, 0x17284A)
+        ui.text(125, 381, "İlk görevini yaz ve Enter tuşuna bas.", 16, 0x566A89)
+    }
+    if (tamam > 0) {
+        ui.rect(32, 94, 492 * tamam // len(görevler), 5, 2, 0x2059D2)
+    }
+    ui.text(367, 59, "Tamamlanan", 15, 0x566A89)
+    ui.number(474, 60, tamam, 18, 0x2059D2)
+    ui.text(492, 60, "/", 18, 0x8494AC)
+    ui.number(508, 60, len(görevler), 18, 0x17284A)
+    if (uyarı != "") {
+        ui.text(32, 485, uyarı, 14, 0xAC402D)
+    } else if (len(görevler) > 0) {
+        ui.text(32, 485, "Tamamlamak için satıra tıkla.", 14, 0x566A89)
+    }
+    if (tamam > 0) {
+        ui.rect(354, 459, 170, 42, 10, 0xD4E3FF if temizle else 0xE3EBFC)
+        ui.text(373, 485, "Bitenleri temizle", 16, 0x2059D2)
+    }
+}
+ui.close()

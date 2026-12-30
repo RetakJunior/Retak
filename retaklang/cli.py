@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import __version__
 from .compiler import compile_source
+from .desktop import LIBRARIES, MARKER
 from .model import CompileError
 
 
@@ -53,9 +54,12 @@ def native(code: str, output: Path, level: str):
         "-o",
         str(output),
     ]
+    if code.startswith(MARKER):
+        flags.extend(f"-l:lib{library}" for library in LIBRARIES)
     result = subprocess.run([*cc, *flags], check=False, input=code.encode("utf-8"))
     if result.returncode:
-        raise ValueError(f"{cc[0]} derlemesi başarısız")
+        hint = " (masaüstü için GTK 3 ve Cairo gerekli)" if code.startswith(MARKER) else ""
+        raise ValueError(f"{cc[0]} derlemesi başarısız{hint}")
 
 
 def execute(opts: argparse.Namespace) -> int:
