@@ -2,60 +2,76 @@
 
 Retak, Python'a benzeyen sözdizimini statik tiplerle birleştiren, yerel makine koduna derlenen bir programlama dilidir. Kaynak dosyaları `.rtk` uzantısını kullanır.
 
-**0.1.0 · Deneysel** · Linux x86-64 üzerinde GCC ve Clang ile test ediliyor.
+**0.2.0 · Deneysel** · Linux x86-64 · GCC ve Clang
 
 ```python
-def kareler_toplamı(sayılar: i32[4]) -> i64:
-    toplam = 0
-    for sayı in sayılar:
-        x = i64(sayı)
-        toplam += x * x
-    return toplam
+def kareler(n: int) -> list[int]:
+    sonuç: list[int] = []
+    for i in range(n):
+        sonuç.append(i * i)
+    return sonuç
 
-print(kareler_toplamı([1, 2, 3, 4]))  # 30
+sayılar = kareler(6)
+print(sayılar.pop(), len(sayılar))  # 25 5
 ```
 
-## Başlangıç
+## Kurulum
 
-Python 3.11 veya üstü, GCC ya da Clang ve C standart kitaplığının geliştirme dosyaları gerekir. Depodan doğrudan çalıştırmak için ek Python paketi gerekmez.
+Python 3.11 veya üstü, GCC ya da Clang ve C standart kitaplığının geliştirme dosyaları gerekir. Derleyici için ek Python paketi veya yönetici izni gerekmez.
+
+**Hazır paketle** `Retak-0.2.0-linux.zip` arşivini açın. İçindeki klasörde aşağıdaki komutları çalıştırın. Yalnızca terminal kurulumu için `--vscode` seçeneğini çıkarın.
+
+```bash
+python3 install.py --vscode
+retak --version
+retak run examples/moduller/main.rtk
+```
+
+**Kaynak koddan** aynı paketi üretebilirsiniz.
 
 ```bash
 git clone https://github.com/RetakJunior/Retak.git
 cd Retak
-./retak run examples/merhaba.rtk Dünya
-./retak run examples/fibonacci.rtk 93
-./retak build -O3 examples/asal.rtk -o build/asal
-./build/asal
+make package
+python3 -m zipfile -e dist/Retak-0.2.0-linux.zip build/kurulum
+python3 build/kurulum/Retak-0.2.0-linux/install.py --vscode
 ```
 
-İsterseniz bir sanal ortamda `python3 -m pip install .` komutuyla `retak` komutunu kurabilirsiniz. Clang seçmek için derleme komutunun başına `CC=clang` ekleyin.
+Kurucu önce küçük bir programı derleyip çalıştırır. Ardından tek dosyalık derleyiciyi `~/.local/bin/retak` konumuna koyar. Bu dizin `PATH` içinde yoksa kabuk profilinize `export PATH="$HOME/.local/bin:$PATH"` ekleyin ve yeni bir terminal açın. Kurulumdan sonra kaynak klasörünü taşıyabilirsiniz. Kurulumsuz kullanım için depodaki `./retak` veya paketteki `python3 retak.pyz` yeterlidir.
+
+### VS Code
+
+1. `--vscode` seçeneği `code` komutuyla yerel uzantıyı kurar. Ayrıca **Extensions → Install from VSIX…** menüsünden `retak.vsix` dosyasını seçebilirsiniz.
+2. Güvendiğiniz bir klasörde `merhaba.rtk` açıp `print("Merhaba Retak!")` yazın.
+3. Sağ üstteki **▶** çalıştırır, **✓** tipleri ve sözdizimini denetler. Çıktı entegre terminalde görünür. Komut paletinde `Retak` araması da yapabilirsiniz.
+
+Uzantı etkin dosyayı kaydeder ve o dosyanın klasöründe çalıştırır. Güvenilmeyen çalışma alanlarında program başlatmaz. Argüman vermek için terminali kullanın.
+
+## Komutlar
 
 | Komut | İşlev |
 | --- | --- |
-| `./retak dosya.rtk` | Geçici bir dizinde derler ve çalıştırır. |
-| `./retak run -O2 dosya.rtk 42` | Programa ilk argüman olarak `42` verir. |
-| `./retak check dosya.rtk` | C derleyicisini çalıştırmadan sözdizimini ve tipleri denetler. |
-| `./retak build dosya.rtk` | Çalıştırılabilir dosyayı `build/dosya` yoluna yazar. |
-| `./retak emit-c dosya.rtk -o build/dosya.c` | Ara C11 kodunu kaydeder. |
+| `retak dosya.rtk` | Geçici bir dizinde derler ve çalıştırır. |
+| `retak run -O2 dosya.rtk 42` | Programa ilk argüman olarak `42` verir. |
+| `retak check dosya.rtk` | Modülleri, sözdizimini ve tipleri çalıştırmadan denetler. |
+| `retak build -O3 dosya.rtk -o uygulama` | Çalıştırılabilir bir dosya üretir. Varsayılan yol `build/dosya` olur. |
+| `retak emit-c dosya.rtk -o build/dosya.c` | Ara C11 kodunu kaydeder. |
 
-## Nasıl çalışır?
+## 0.2 ile gelenler
 
-Retak derleyicisi Python'da yazılmıştır. Python'ın sözdizimi ayrıştırıcısını kullanır, desteklediği yapıları ve tipleri kendi kurallarına göre denetler. Ardından C11 kodu üretir ve GCC ya da Clang ile derler. Çıktı C standart kitaplığını kullanır. Çalıştırmak için Python veya Retak kurulumu gerekmez.
+- **Yerel modüller** için `import hesap` veya `from hesap import kareler` kullanın. [İki dosyalık örnek](examples/moduller/main.rtk)
+- **Dinamik listeler** için `list[T]`, `append`, `pop`, `copy`, `clear`, `reserve` ve `len` kullanılabilir. Sabit boyutlu diziler önceki davranışını korur.
+- **UTF-8 dosyaları** için `read_text`, `write_text`, `append_text` ve `file_exists` eklendi. [Metin örneği](examples/metin.rtk)
+- **Döngüler** için güvenli aralık kanıtı ve toplu bellek ayırma eklendi. [Ölçümler](benchmarks/README.md)
 
-- Tam sayı taşması, dizi sınırları, sıfıra bölme ve daraltıcı dönüşümler denetlenir. Denetimler `-O3` ile de geçerlidir.
-- Diziler ve kayıtlar değer olarak aktarılır. Dil ham işaretçi ve elle bellek serbest bırakma işlemleri sunmaz.
-- Örneğin `./retak examples/fibonacci.rtk 94` komutu, sonuç `u64` sınırını aşınca kaynak satırını bildirir ve durur.
-- Bu sürümde Python paketleri, dinamik listeler, genel amaçlı dosya işlemleri ve modül içe aktarma desteği yoktur. Retak bir güvenlik sanal alanı sağlamaz.
+## Derleme ve sınırlar
 
-[Kısa dil kılavuzu](docs/DIL.md) · [Örnekler](examples) · [Hız ölçümü](benchmarks/README.md)
+Retak derleyicisi Python'ın sözdizimi ayrıştırıcısını kullanır. Desteklenen yapıları ve tipleri kendi kurallarına göre denetler. C11 kodunu GCC veya Clang ile derler. Çıktı C standart kitaplığını kullanır ve Python olmadan çalışır. Clang seçmek için komutun başına `CC=clang` ekleyebilirsiniz.
 
-## Test ve ölçüm
+Tam sayı taşmaları, indeksler, sıfıra bölme ve daraltıcı dönüşümler `-O3` ile de denetlenir. Retak ham işaretçi sunmaz. Python paketleri, ikili dosya akışları ve eşzamanlı programlama henüz desteklenmiyor. Derlenen programlar kullanıcı hesabınızın izinleriyle dosyalara erişebilir. Yalnızca güvendiğiniz programları çalıştırın.
 
-```bash
-make test
-make sanitize
-make examples
-make bench
-```
+[Dil kılavuzu](docs/DIL.md) · [Örnekler](examples) · [Hız ölçümü](benchmarks/README.md)
 
-`make test` için yalnızca Python standart kitaplığı ve C derleyicisi gerekir. `make sanitize` ayrıca AddressSanitizer ve UndefinedBehaviorSanitizer kullanır. `make bench`, aynı algoritmaları Retak, C ve Python ile çalıştırıp sonuçları karşılaştırır. Hız, iş yüküne ve derleyiciye göre değişir.
+## Geliştirme
+
+`make test` testleri çalıştırır. `make sanitize` AddressSanitizer ve UndefinedBehaviorSanitizer kullanır. `make examples` örnekleri derler. `make bench` aynı işleri Retak, C ve Python ile çalıştırıp çıktıları doğrular. Sanal ortamda geliştirme için `python3 -m pip install .` da kullanılabilir.

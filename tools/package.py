@@ -1,0 +1,86 @@
+"""Reproducible Linux zipapp and VSIX packaging with the standard library."""
+
+import json
+import stat
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "dist"
+EDITOR = ROOT / "vscode"
+PACKAGE = ROOT / "retaklang"
+VERSION = json.loads((EDITOR / "package.json").read_text(encoding="utf-8"))["version"]
+
+MANIFEST = f"""<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
+  <Metadata>
+    <Identity Language="en-US" Id="retak" Version="{VERSION}" Publisher="RetakJunior"/>
+    <DisplayName>Retak</DisplayName>
+    <Description xml:space="preserve">Retak .rtk language support</Description>
+    <Categories>Programming Languages</Categories>
+    <Properties>
+      <Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.85.0"/>
+    </Properties>
+  </Metadata>
+  <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation>
+  <Dependencies/>
+  <Assets>
+    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/>
+  </Assets>
+</PackageManifest>
+"""
+
+CONTENT_TYPES = """<?xml version="1.0" encoding="utf-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="json" ContentType="application/json"/>
+  <Default Extension="js" ContentType="application/javascript"/>
+  <Default Extension="vsixmanifest" ContentType="text/xml"/>
+</Types>
+"""
+
+
+def put(archive, name, content, mode=0o644):
+    info = zipfile.ZipInfo(str(name))
+    info.external_attr = (stat.S_IFREG | mode) << 16
+    archive.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED)
+
+
+def main():
+    if f'__version__ = "{VERSION}"' not in (PACKAGE / "__init__.py").read_text():
+        raise ValueError("VS Code ve Retak sürümleri uyuşmuyor")
+    OUT.mkdir(exist_ok=True)
+    app = OUT / "retak.pyz"
+    app.write_bytes(b"#!/usr/bin/env python3\n")
+    with zipfile.ZipFile(app, "a") as archive:
+        put(archive, "__main__.py", "from retaklang.cli import main\nraise SystemExit(main())\n")
+        for file in sorted(PACKAGE.iterdir()):
+            if file.suffix in (".py", ".h"):
+                put(archive, file.relative_to(ROOT), file.read_bytes())
+    app.chmod(0o755)
+    vsix = OUT / "retak.vsix"
+    with zipfile.ZipFile(vsix, "w") as archive:
+        put(archive, "extension.vsixmanifest", MANIFEST)
+        put(archive, "[Content_Types].xml", CONTENT_TYPES)
+        for file in sorted(EDITOR.iterdir()):
+            if file.suffix in (".json", ".js"):
+                if file.suffix == ".json":
+                    json.loads(file.read_text(encoding="utf-8"))
+                put(archive, "extension/" + file.name, file.read_bytes())
+    name = f"Retak-{VERSION}-linux"
+    bundle = OUT / f"{name}.zip"
+    with zipfile.ZipFile(bundle, "w") as archive:
+        put(archive, name + "/retak.pyz", app.read_bytes(), 0o755)
+        put(archive, name + "/retak.vsix", vsix.read_bytes())
+        put(archive, name + "/install.py", (ROOT / "tools/install.py").read_bytes())
+        for file in [
+            ROOT / "README.md",
+            ROOT / "docs/DIL.md",
+            ROOT / "benchmarks/README.md",
+            *sorted((ROOT / "examples").rglob("*.rtk")),
+        ]:
+            put(archive, name + "/" + str(file.relative_to(ROOT)), file.read_bytes())
+    print(bundle)
+
+
+if __name__ == "__main__":
+    main()

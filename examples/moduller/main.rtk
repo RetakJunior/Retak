@@ -1,0 +1,7 @@
+import hesap
+
+sayılar = hesap.kareler(6)
+for sayı in sayılar:
+    print(sayı)
+print("Son kare", sayılar.pop())
+print("Kalan", len(sayılar))

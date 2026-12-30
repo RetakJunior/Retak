@@ -6,12 +6,17 @@ from typing import NoReturn
 
 
 class CompileError(Exception):
-    def __init__(self, message: str, line: int = 1, column: int = 0):
+    def __init__(
+        self, message: str, line: int = 1, column: int = 0, origin: tuple[str, str] | None = None
+    ):
         super().__init__(message)
+        self.origin = origin
         self.line = line
         self.column = column  # AST columns count UTF-8 bytes.
 
     def display(self, filename: str, source: str) -> str:
+        if self.origin and self.origin[0] != "<retak>":
+            filename, source = self.origin
         lines = source.split("\n")
         raw = lines[self.line - 1] if 0 < self.line <= len(lines) else ""
         prefix = raw.encode()[: self.column].decode(errors="ignore")
@@ -22,7 +27,7 @@ class CompileError(Exception):
 
 
 def fail(node: ast.AST, message: str) -> NoReturn:
-    raise CompileError(message, node.lineno, node.col_offset)
+    raise CompileError(message, node.lineno, node.col_offset, getattr(node, "origin", None))
 
 
 @dataclass(frozen=True)
@@ -42,9 +47,12 @@ class Function:
 INTEGERS = {f"{sign}{n}" for sign in "iu" for n in (8, 16, 32, 64)}
 NUMBERS = INTEGERS | {"f64"}
 C_TYPES = {t: f"{'u' if t[0] == 'u' else ''}int{t[1:]}_t" for t in INTEGERS}
-C_TYPES.update({"bool": "bool", "str": "const char *", "void": "void", "f64": "double"})
+C_TYPES.update({"bool": "bool", "str": "rk_str", "void": "void", "f64": "double"})
 ALIASES = {"int": "i64", "float": "f64"}
-BUILTINS = {"print", "len", "range", "arg", "argc"} | set(C_TYPES) | set(ALIASES)
+FILE_OPS = {"read_text": 1, "write_text": 2, "append_text": 2, "file_exists": 1}
+BUILTINS = (
+    set(FILE_OPS) | {"list", "print", "len", "range", "arg", "argc"} | set(C_TYPES) | set(ALIASES)
+)
 
 
 def limits(t: str) -> tuple[int, int]:

@@ -63,3 +63,4 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         measure(Path(directory), "gcd", 1_000_000)
         measure(Path(directory), "squares", 10_000_000)
+        measure(Path(directory), "lists", 2_000_001)

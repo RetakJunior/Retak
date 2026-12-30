@@ -1,0 +1,13 @@
+# İlk argüman olarak yeni bir dosyanın yolunu verin.
+def main() -> int:
+    if argc() != 1:
+        print("Kullanım: retak run metin.rtk yeni.txt")
+        return 2
+    yol = arg(0)
+    if file_exists(yol):
+        print("Dosya zaten var", yol)
+        return 1
+    write_text(yol, "Merhaba Retak!\n")
+    append_text(yol, "Türkçe metin testi.")
+    print(read_text(yol))
+    return 0

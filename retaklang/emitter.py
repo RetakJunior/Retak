@@ -20,6 +20,7 @@ class Emitter:
         self.indent = 0
         self.serial = 0
         self.storage = 0
+        self.proven_type = None
 
     def emit(self, text: str):
         self.lines.append("    " * self.indent + text)
@@ -37,16 +38,42 @@ class Emitter:
         self.serial += 1
         return Value(t, f"v{self.serial}")
 
-    def temp(self, t: str, expression: str | None = None) -> Value:
-        value = self.fresh(t)
+    def declaration(self, value: Value, expression: str | None = None) -> str:
+        t = value.type
+        cleanup = ""
+        if t in self.program.managed:
+            cleanup = f" __attribute__((cleanup({self.types[t]}_drop)))"
+            expression = expression or "{0}"
         initializer = "" if expression is None else f" = {expression}"
-        self.emit(f"{self.types[t]} {value.code}{initializer};")
+        return f"{self.types[t]} {value.code}{cleanup}{initializer};"
+
+    def temp(self, t: str, expression: str | None = None, *, owned=False) -> Value:
+        value = self.fresh(t)
+        self.emit(self.declaration(value, expression))
+        if t in self.program.managed and expression and not owned:
+            self.emit(f"{self.types[t]}_keep({value.code});")
         return value
 
+    def keep(self, value: Value) -> str:
+        if value.type in self.program.managed:
+            return f"{self.types[value.type]}_keep({value.code})"
+        return value.code
+
+    def assign(self, dest: Value, value: Value):
+        if dest.type in self.program.managed:
+            # Copy first, even for self-assignment or overlapping fields.
+            stable = self.temp(dest.type, value.code)
+            self.emit(f"{self.types[dest.type]}_drop(&{dest.code});")
+            value = stable
+        self.emit(f"{dest.code} = {self.keep(value)};")
+
     def guard(self, node: ast.AST, condition: str, reason: str):
-        self.emit(f"if ({condition}) rk_fail({node.lineno}, {c_string(reason)});")
+        self.emit(f"if ({condition}) rk_fail(RK_AT({node.lineno}), {c_string(reason)});")
 
     def checked(self, node: ast.AST, t: str, op: str, x: str, y: str) -> Value:
+        if self.proven_type == t and op in ("add", "mul"):
+            operator = "+" if op == "add" else "*"
+            return self.temp(t, f"{x} {operator} {y}")
         out = self.temp(t)
         self.guard(node, f"__builtin_{op}_overflow({x}, {y}, &{out.code})", f"{t} taşması")
         return out
@@ -111,7 +138,7 @@ class Emitter:
         if op is None or (t not in NUMBERS and op not in ("==", "!=")):
             fail(node, "bu karşılaştırma desteklenmiyor")
         if t == "str":
-            return self.temp("bool", f"strcmp({x}, {y}) {op} 0")
+            return self.temp("bool", f"strcmp({x}.data, {y}.data) {op} 0")
         if t not in NUMBERS and t != "bool":
             fail(node, "diziler ve kayıtlar doğrudan karşılaştırılamaz")
         return self.temp("bool", f"{x} {op} {y}")

@@ -1,4 +1,4 @@
-# Retak 0.1 dil kılavuzu
+# Retak 0.2 dil kılavuzu
 
 Kaynak dosyası UTF-8 biçimindedir. Bloklar girintilerle belirlenir. Yorumlar `#` ile başlar. İsimlerde Türkçe karakterler kullanılabilir.
 
@@ -20,7 +20,8 @@ print(etiket, port, açık, sıcaklık)
 | `int` | `i64` ile aynı |
 | `f64`, `float` | Çift duyarlıklı, sonlu kayan noktalı sayı |
 | `bool` | `True` veya `False` |
-| `str` | Değişmez UTF-8 metin sabiti veya komut satırı argümanı |
+| `str` | Değişmez UTF-8 metin |
+| `list[T]` | Uzunluğu çalışma anında değişebilen tipli liste |
 | `T[N]` | Aynı tipte, sabit sayıda elemandan oluşan dizi |
 | `None` | Değer döndürmeyen fonksiyonun dönüş bildirimi |
 
@@ -90,3 +91,68 @@ Dizi indisleri sıfırdan başlar. Negatif indisler geçersizdir. Uzunluk poziti
 `retak check` sözdizimi ve tip hatalarını dosya, satır ve sütunla bildirir. Çalışma anında tespit edilen taşma, sıfıra bölme, sonlu olmayan kayan noktalı sonuç, geçersiz indeks ve başarısız doğrulama hataları dosya ve satırla bildirilir. Program 1 koduyla durur.
 
 Derleyici tek bir değerin tahmini boyutunu 64 KiB ile sınırlar. Etkin çağrılar toplam 1 MiB hesaplama bütçesi paylaşır. Bütçeye parametreler, yerel ve geçici değerler ile çağrı başına 1 KiB dâhildir. Bu sınır özyinelemeyi kısıtlar. Gerçek yığın kullanımı C derleyicisine ve platforma bağlıdır. Döngülere süre sınırı uygulanmaz.
+
+## Modüller
+
+Programla aynı klasördeki `hesap.rtk` dosyasında bir fonksiyon tanımlayın.
+
+```python
+def iki_katı(n: int) -> int:
+    return n * 2
+```
+
+`main.rtk` içinde modülün tümüne veya belirli bir tanıma ad verebilirsiniz.
+
+```python
+import hesap as h
+from hesap import iki_katı as kat
+print(h.iki_katı(4), kat(5))
+```
+
+`import geometri.alan` ana dosyaya göre `geometri/alan.rtk` yoluna bakar. Her modülde aynı kök kullanılır. Örneğin `retak run /tmp/proje/main.rtk` komutu başka bir dizinde de aynı modülleri bulur. Alt modüller için `import geometri.alan as alan` yazabilirsiniz.
+
+- Modülün üst düzeyinde yalnızca içe aktarmalar, fonksiyonlar ve kayıt tipleri yer alabilir. Başlatma kodu ana dosyada çalışır.
+- Aynı dosya yalnızca bir kez çözümlenir. Başka bir modülden alınan isimler yeniden dışarı açılmaz.
+- Döngüsel bağımlılıklar, kök dizin dışına çıkan modül yolları ve çakışan isimler reddedilir. Python modülleri yüklenmez.
+
+## Dinamik listeler
+
+```python
+notlar: list[u8] = [80, 95]
+notlar.reserve(100)
+notlar.append(90)
+kopya = notlar.copy()
+ortak = notlar
+ortak[0] = 85
+print(notlar[0], kopya[0])   # 85 80
+print(notlar.pop())           # 90
+for puan in notlar:
+    print(puan)
+notlar.clear()
+print(len(ortak))             # 0
+```
+
+`a: list[int] = []` ve `a = list[int]()` boş liste oluşturur. `a: list[int] = [0] * n` çalışma anında belirlenen sayıda eleman oluşturur. `a = [1, 2]` tip açıklaması olmadığında sabit dizidir.
+
+Bir liste başka bir değişkene atanınca veya bir fonksiyona verilince aynı liste paylaşılır. `copy()` ayrı bir dış liste oluşturur. İç içe listeler ve kayıtların liste alanları paylaşılmaya devam eder. Metinler değişmezdir. Derleyici yönetilen değerlerin başvurularını izler ve son başvuru kalktığında belleği serbest bırakır.
+
+`reserve(n)` uzunluğu değiştirmeden en az n elemanlık kapasite hazırlar. `clear()` elemanları bırakır ve kapasiteyi korur. `pop()` son elemanı çıkarıp verir. Geçersiz indeks, boş listeden çıkarma, negatif kapasite ve sığmayan boyutlar hatadır. `for` yeni elemanı okumadan önce uzunluğun başlangıçtaki değerini koruduğunu denetler. Gezerken listeye ekleme veya çıkarma yapmak için bir kopya üzerinde dolaşın.
+
+## Metin dosyaları
+
+```python
+yol = arg(0)
+if not file_exists(yol):
+    write_text(yol, "İlk satır\n")
+    append_text(yol, "İkinci satır\n")
+print(read_text(yol))
+```
+
+| İşlem | Davranış |
+| --- | --- |
+| `file_exists(yol)` | Normal dosya için `True`, yol bulunamazsa `False` verir. |
+| `read_text(yol)` | Dosyanın tamamını belleğe okur ve `str` döndürür. Bozuk UTF-8 ve NUL karakterleri hata verir. |
+| `write_text(yol, metin)` | Yeni dosya oluşturur veya mevcut içeriği değiştirir. Aynı klasördeki geçici dosya sorunsuz yazılıp kapandıktan sonra hedefin yerine taşınır. Yeni dosyanın izinleri en çok `0600` olur. |
+| `append_text(yol, metin)` | Dosya yoksa oluşturur, metni sonuna ekler. Kendiliğinden satır sonu koymaz. Yazma hatasında kısmi ekleme kalabilir. |
+
+Yollar programın çalışma dizinine göredir. Terminalde bu, komutu verdiğiniz dizindir. VS Code uzantısında etkin dosyanın klasörüdür. Son yol bileşeni sembolik bağ olan dosyalar, dizinler ve özel dosyalar reddedilir. Üst dizinler ve mutlak yollar kullanılabilir. Dosya erişimi bir proje diziniyle sınırlandırılmaz. Erişim hataları programı 1 koduyla durdurur. `file_exists` ile kontrol ve ardından yazma iki ayrı işlemdir.

@@ -4,7 +4,7 @@ import ast
 import math
 
 from .emitter import Emitter
-from .model import ALIASES, INTEGERS, NUMBERS, Value, c_string, fail, integer, literal
+from .model import ALIASES, FILE_OPS, INTEGERS, NUMBERS, Value, c_string, fail, integer, literal
 from .program import Program
 
 
@@ -19,6 +19,13 @@ class Expressions(Emitter):
             return self.locals[node.id].type
         if isinstance(node, ast.Constant) and isinstance(node.value, float):
             return "f64"
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            t = self.hint(node.func.value)
+            if t in self.program.lists:
+                if node.func.attr == "pop":
+                    return self.program.lists[t]
+                if node.func.attr == "copy":
+                    return t
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             name = node.func.id
             if name in self.program.functions:
@@ -30,6 +37,8 @@ class Expressions(Emitter):
             return self.program.records.get(self.hint(node.value), {}).get(node.attr)
         if isinstance(node, ast.Subscript):
             array = self.hint(node.value)
+            if array in self.program.lists:
+                return self.program.lists[array]
             if array in self.program.arrays:
                 return self.program.arrays[array][0]
         if isinstance(node, ast.UnaryOp):
@@ -63,7 +72,7 @@ class Expressions(Emitter):
                 if "\0" in node.value:
                     fail(node, "metinde NUL karakteri kullanılamaz")
                 try:
-                    return Value("str", c_string(node.value))
+                    return Value("str", "((rk_str){" + c_string(node.value) + ", NULL})")
                 except UnicodeEncodeError:
                     fail(node, "geçersiz UTF-8 metni")
             fail(node, "yalnızca sayı, bool ve str sabitleri desteklenir")
@@ -82,15 +91,33 @@ class Expressions(Emitter):
             return Value(fields[node.attr], f"{base.code}.f{index}")
         if isinstance(node, ast.Subscript):
             base = self.expr(node.value)
-            if base.type not in self.program.arrays:
-                fail(node, "indeks için dizi bekleniyor")
-            t, n = self.program.arrays[base.type]
+            if base.type not in self.program.arrays and base.type not in self.program.lists:
+                fail(node, "indeks için dizi veya liste bekleniyor")
             index = self.expr(node.slice)
             if index.type not in INTEGERS:
                 fail(node.slice, "indeks tam sayı olmalı")
+            if base.type in self.program.lists:
+                self.bounds(node, base, index)
+                # A later operand may reallocate or pop the list.
+                return self.temp(self.program.lists[base.type], f"{base.code}->items[{index.code}]")
+            t, n = self.program.arrays[base.type]
             self.guard(node, f"(uint64_t){index.code} >= {n}", f"dizi sınırı aşıldı (uzunluk {n})")
             return Value(t, f"{base.code}.items[{index.code}]")
         if isinstance(node, ast.List):
+            if expected in self.program.lists:
+                element = self.program.lists[expected]
+                symbol = self.types[expected]
+                result = self.temp(expected, f"{symbol}_new(RK_AT({node.lineno}))", owned=True)
+                if node.elts:
+                    self.emit(
+                        f"{symbol}_reserve({result.code}, {len(node.elts)}, RK_AT({node.lineno}));"
+                    )
+                for item in node.elts:
+                    value = self.expr(item, element)
+                    self.emit(
+                        f"{symbol}_append({result.code}, {value.code}, RK_AT({item.lineno}));"
+                    )
+                return result
             if not node.elts:
                 fail(node, "boş dizi desteklenmiyor")
             element = self.program.arrays[expected][0] if expected in self.program.arrays else None
@@ -146,16 +173,27 @@ class Expressions(Emitter):
             with self.block(f"if ({test.code})"):
                 yes = self.expr(node.body, expected)
                 result = self.fresh(yes.type)
-                self.emit(f"{result.code} = {yes.code};")
-            self.lines.insert(
-                start, "    " * self.indent + f"{self.types[yes.type]} {result.code};"
-            )
+                self.emit(f"{result.code} = {self.keep(yes)};")
+            self.lines.insert(start, "    " * self.indent + self.declaration(result))
             with self.block("else"):
-                self.emit(f"{result.code} = {self.expr(node.orelse, yes.type).code};")
+                self.emit(f"{result.code} = {self.keep(self.expr(node.orelse, yes.type))};")
             return result
         fail(node, f"desteklenmeyen ifade ({type(node).__name__})")
 
     def repeat(self, node: ast.BinOp, expected: str | None) -> Value:
+        if expected in self.program.lists and len(node.left.elts) == 1:
+            t = self.program.lists[expected]
+            item = self.expr(node.left.elts[0], t)
+            n = self.expr(node.right)
+            if n.type not in INTEGERS:
+                fail(node.right, "liste uzunluğu tam sayı olmalı")
+            count = self.temp("u64", f"(uint64_t){n.code}").code
+            symbol = self.types[expected]
+            result = self.temp(expected, f"{symbol}_new(RK_AT({node.lineno}))", owned=True)
+            self.emit(f"{symbol}_reserve({result.code}, {count}, RK_AT({node.lineno}));")
+            with self.block(f"for (uint64_t k = 0; k < {count}; ++k)"):
+                self.emit(f"{symbol}_append({result.code}, {item.code}, RK_AT({node.lineno}));")
+            return result
         n = integer(node.right)
         if n is None or n <= 0 or len(node.left.elts) != 1:
             fail(node, "dizi tekrarı için [değer] * pozitif_sabit bekleniyor")
@@ -163,7 +201,7 @@ class Expressions(Emitter):
         item = self.expr(node.left.elts[0], element)
         result = self.temp(self.program.array(node, item.type, n))
         with self.block(f"for (int k = 0; k < {n}; ++k)"):
-            self.emit(f"{result.code}.items[k] = {item.code};")
+            self.emit(f"{result.code}.items[k] = {self.keep(item)};")
         return result
 
     def cast(self, node: ast.Call, t: str) -> Value:
@@ -185,17 +223,74 @@ class Expressions(Emitter):
         if value.type == "str":
             uns = t.startswith("u")
             parser = "rk_unsigned" if uns else "rk_signed"
-            value = self.temp("u64" if uns else "i64", f"{parser}({value.code}, {node.lineno})")
+            value = self.temp(
+                "u64" if uns else "i64", f"{parser}({value.code}.data, RK_AT({node.lineno}))"
+            )
         if value.type not in INTEGERS:
             fail(node, "yalnızca metin veya tam sayı dönüştürülebilir")
         if value.type == t:
             return value
         return self.checked(node, t, "add", value.code, "0")
 
+    def bounds(self, node, base, index):
+        self.guard(node, f"(uint64_t){index.code} >= {base.code}->len", "liste sınırı aşıldı")
+
+    def method(self, node: ast.Call) -> Value:
+        base = self.expr(node.func.value)
+        name = node.func.attr
+        if base.type not in self.program.lists or name not in (
+            "append",
+            "pop",
+            "clear",
+            "copy",
+            "reserve",
+        ):
+            fail(node, f"'{base.type}' için bilinmeyen metot '{name}'")
+        if len(node.args) != int(name in ("append", "reserve")):
+            fail(node, f"'{name}' için yanlış argüman sayısı")
+        t = self.program.lists[base.type]
+        symbol = self.types[base.type]
+        args = [base.code]
+        if name == "append":
+            args.append(self.expr(node.args[0], t).code)
+        elif name == "reserve":
+            size = self.expr(node.args[0])
+            if size.type not in INTEGERS:
+                fail(node, "liste kapasitesi tam sayı olmalı")
+            args.append(f"(uint64_t){size.code}")
+        if name != "clear":
+            args.append(f"RK_AT({node.lineno})")
+        call = f"{symbol}_{name}({', '.join(args)})"
+        if name in ("pop", "copy"):
+            return self.temp(t if name == "pop" else base.type, call, owned=True)
+        self.emit(call + ";")
+        return Value("void", "")
+
+    def file_operation(self, node, name):
+        if len(node.args) != FILE_OPS[name]:
+            fail(node, f"'{name}' için {FILE_OPS[name]} argüman bekleniyor")
+        args = [self.expr(arg, "str").code for arg in node.args]
+        site = f"RK_AT({node.lineno})"
+        if name in ("read_text", "file_exists"):
+            t = "str" if name == "read_text" else "bool"
+            return self.temp(t, f"rk_{name}({args[0]}, {site})", owned=True)
+        append = "true" if name == "append_text" else "false"
+        self.emit(f"rk_write_text({args[0]}, {args[1]}, {append}, {site});")
+        return Value("void", "")
+
     def call(self, node: ast.Call) -> Value:
+        if not node.keywords and isinstance(node.func, ast.Attribute):
+            return self.method(node)
+        if not node.keywords and isinstance(node.func, ast.Subscript):
+            t = self.program.annotation(node.func)
+            if t not in self.program.lists or node.args:
+                fail(node, "list[T]() bekleniyor")
+            return self.temp(t, f"{self.types[t]}_new(RK_AT({node.lineno}))", owned=True)
         if not isinstance(node.func, ast.Name) or node.keywords:
             fail(node, "yalnızca adla ve konumsal argümanlarla çağrı yapılabilir")
         name = node.func.id
+        if name in FILE_OPS:
+            return self.file_operation(node, name)
         if name == "print":
             return self.print_values(node)
         fn = self.program.functions.get(name)
@@ -219,14 +314,16 @@ class Expressions(Emitter):
             index = self.expr(node.args[0])
             if index.type not in INTEGERS:
                 fail(node, "arg indeksi tam sayı olmalı")
-            return self.temp("str", f"rk_arg((uint64_t){index.code}, {node.lineno})")
+            return self.temp("str", f"rk_arg((uint64_t){index.code}, RK_AT({node.lineno}))")
         if name == "len":
             value = self.expr(node.args[0])
             if value.type == "str":
-                return self.temp("i64", f"rk_len({value.code})")
+                return self.temp("i64", f"rk_len({value.code}.data)")
+            if value.type in self.program.lists:
+                return self.temp("i64", f"(int64_t){value.code}->len")
             if value.type in self.program.arrays:
                 return literal(node, self.program.arrays[value.type][1], "i64")
-            fail(node, "len için dizi veya str bekleniyor")
+            fail(node, "len için liste, dizi veya str bekleniyor")
         params = fn.params if fn else list(fields.items())
         args = ", ".join(
             self.expr(arg, t).code for arg, (_, t) in zip(node.args, params, strict=True)
@@ -237,7 +334,7 @@ class Expressions(Emitter):
         if fn.result == "void":
             self.emit(f"{call};")
             return Value("void", "")
-        return self.temp(fn.result, call)
+        return self.temp(fn.result, call, owned=True)
 
     def print_values(self, node: ast.Call) -> Value:
         formats, args = [], []
@@ -246,7 +343,7 @@ class Expressions(Emitter):
             t, code = value.type, value.code
             if t == "str":
                 formats.append("%s")
-                args.append(code)
+                args.append(code + ".data")
             elif t == "bool":
                 formats.append("%s")
                 args.append(f'({code} ? "True" : "False")')

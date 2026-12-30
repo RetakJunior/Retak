@@ -1,0 +1,44 @@
+{
+  "name": "retak",
+  "displayName": "Retak",
+  "description": "Retak dosyalarını renklendirin, denetleyin ve çalıştırın.",
+  "version": "0.2.0",
+  "publisher": "RetakJunior",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "languages": [{
+      "id": "retak", "aliases": ["Retak", "retak"], "extensions": [".rtk"],
+      "configuration": "./language.json"
+    }],
+    "grammars": [{
+      "language": "retak", "scopeName": "source.retak", "path": "./retak.tmLanguage.json"
+    }],
+    "commands": [
+      {"command": "retak.run", "category": "Retak", "title": "Dosyayı çalıştır", "icon": "$(play)"},
+      {"command": "retak.check", "category": "Retak", "title": "Dosyayı denetle", "icon": "$(check)"}
+    ],
+    "menus": {
+      "editor/title": [
+        {"command": "retak.run", "when": "resourceLangId == retak && isWorkspaceTrusted", "group": "navigation@1"},
+        {"command": "retak.check", "when": "resourceLangId == retak && isWorkspaceTrusted", "group": "navigation@2"}
+      ],
+      "commandPalette": [
+        {"command": "retak.run", "when": "editorLangId == retak && isWorkspaceTrusted"},
+        {"command": "retak.check", "when": "editorLangId == retak && isWorkspaceTrusted"}
+      ]
+    },
+    "problemMatchers": [{
+      "name": "retak", "owner": "retak", "fileLocation": "absolute",
+      "pattern": {
+        "regexp": "^(.+?\\.rtk):(\\d+):(?:(\\d+): hata:| Retak:) (.*)$",
+        "file": 1, "line": 2, "column": 3, "message": 4
+      }
+    }]
+  }
+}

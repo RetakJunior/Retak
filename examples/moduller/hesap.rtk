@@ -1,0 +1,6 @@
+def kareler(n: int) -> list[int]:
+    sonuç: list[int] = []
+    sonuç.reserve(n)
+    for i in range(n):
+        sonuç.append(i * i)
+    return sonuç

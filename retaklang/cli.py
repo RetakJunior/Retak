@@ -64,7 +64,7 @@ def execute(opts: argparse.Namespace) -> int:
         raise ValueError("kaynak uzantısı .rtk olmalı")
     source = path.read_text(encoding="utf-8")
     try:
-        code = compile_source(source, str(path))
+        code = compile_source(source, str(path), optimize=getattr(opts, "O", "2") in ("2", "3"))
     except CompileError as error:
         print(error.display(str(path), source), file=sys.stderr)
         return 1

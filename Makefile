@@ -6,10 +6,14 @@ test:
 	$(PYTHON) -m unittest discover -s tests -v
 
 examples:
-	@set -e; for example in examples/*.rtk; do $(PYTHON) retak build "$$example"; done
+	@set -e; for example in examples/*.rtk examples/moduller/main.rtk; do $(PYTHON) retak build "$$example"; done
 
 bench:
 	$(PYTHON) benchmarks/run.py
 
 sanitize:
-	CC="$(CC) -fsanitize=address,undefined -fno-sanitize-recover=all" $(MAKE) test
+	CC="$(CC) -DRK_CHECK_LEAKS -fsanitize=address,undefined -fno-sanitize-recover=all" $(MAKE) test
+
+.PHONY: package
+package:
+	$(PYTHON) tools/package.py

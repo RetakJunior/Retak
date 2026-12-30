@@ -1,0 +1,40 @@
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from retaklang import __version__
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PackageTests(unittest.TestCase):
+    def test_offline_install(self):
+        with tempfile.TemporaryDirectory(prefix="Retak test ") as folder:
+            home = Path(folder)
+            env = {**os.environ, "HOME": folder, "PATH": f"{home}/.local/bin:{os.environ['PATH']}"}
+
+            def run(*args, check=True):
+                return subprocess.run(
+                    args, cwd=home, env=env, check=check, text=True, capture_output=True, timeout=30
+                )
+
+            run(sys.executable, ROOT / "tools/package.py")
+            name = f"Retak-{__version__}-linux"
+            with zipfile.ZipFile(ROOT / "dist" / f"{name}.zip") as bundle:
+                bundle.extractall(home)
+            installer = home / name / "install.py"
+            run(sys.executable, installer)
+            self.assertEqual(run("retak", "--version").stdout.strip(), f"Retak {__version__}")
+            example = home / name / "examples/moduller/main.rtk"
+            self.assertIn("Kalan 5", run("retak", "run", example).stdout)
+            run("retak", "build", example, "-o", "my app")
+            self.assertIn("Son kare 25", run("./my app").stdout)
+            run(sys.executable, installer)
+            target = home / ".local/bin/retak"
+            target.write_text("unrelated")
+            self.assertNotEqual(run(sys.executable, installer, check=False).returncode, 0)
+            self.assertEqual(target.read_text(), "unrelated")

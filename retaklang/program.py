@@ -2,29 +2,24 @@
 
 import ast
 
-from .model import ALIASES, BUILTINS, C_TYPES, INTEGERS, CompileError, Function, fail, integer
-
-
-def parse(source: str) -> ast.Module:
-    try:
-        return ast.parse(source, mode="exec")
-    except SyntaxError as error:
-        # SyntaxError offsets are character offsets, unlike AST offsets.
-        prefix = (error.text or "")[: max(0, (error.offset or 1) - 1)]
-        raise CompileError(error.msg, error.lineno or 1, len(prefix.encode())) from None
+from .model import ALIASES, BUILTINS, C_TYPES, INTEGERS, Function, fail, integer
+from .modules import Loader
+from .ownership import aggregate_helpers, list_helpers
 
 
 class Program:
-    def __init__(self, source: str):
+    def __init__(self, source: str, filename: str):
         self.c_types = C_TYPES.copy()
         self.sizes = {t: int(t[1:]) // 8 for t in INTEGERS}
-        self.sizes.update(bool=1, str=8, f64=8)
+        self.sizes.update(bool=1, str=16, f64=8)
+        self.managed = {"str"}
+        self.lists: dict[str, str] = {}
         self.records: dict[str, dict[str, str]] = {}
         self.arrays: dict[str, tuple[str, int]] = {}
         self.typedefs: list[str] = []
         self.functions: dict[str, Function] = {}
         self.script: list[ast.stmt] = []
-        tree = parse(source)
+        tree = Loader(source, filename)
         for node in tree.body:
             if isinstance(node, ast.ClassDef):
                 self.record(node)
@@ -50,6 +45,8 @@ class Program:
             if t in self.c_types and t != "void":
                 return t
         if isinstance(node, ast.Subscript):
+            if isinstance(node.value, ast.Name) and node.value.id == "list":
+                return self.list_type(self.annotation(node.slice))
             element = self.annotation(node.value)
             size = integer(node.slice)
             if size is None or size <= 0:
@@ -65,6 +62,19 @@ class Program:
         self.typedefs.append(f"typedef struct {{ {fields} }} {symbol};")
         self.c_types[name] = symbol
 
+    def list_type(self, element: str) -> str:
+        t = f"list[{element}]"
+        if t not in self.lists:
+            symbol = f"rk_list{len(self.lists)}"
+            self.lists[t] = element
+            self.c_types[t] = symbol
+            self.sizes[t] = 8
+            self.managed.add(t)
+            self.typedefs.append(
+                list_helpers(symbol, self.c_types[element], element in self.managed)
+            )
+        return t
+
     def array(self, node: ast.AST, element: str, size: int) -> str:
         t = f"{element}[{size}]"
         if t not in self.arrays:
@@ -72,6 +82,17 @@ class Program:
                 node, t, f"{self.c_types[element]} items[{size}];", self.sizes[element] * size
             )
             self.arrays[t] = (element, size)
+            if element in self.managed:
+                self.managed.add(t)
+                child = self.c_types[element]
+                loop = f"for (size_t i=0; i<{size}; ++i)"
+                self.typedefs.append(
+                    aggregate_helpers(
+                        self.c_types[t],
+                        f"{loop} {child}_keep(v.items[i]);",
+                        f"{loop} {child}_drop(&v->items[i]);",
+                    )
+                )
         return t
 
     def record(self, node: ast.ClassDef):
@@ -99,6 +120,16 @@ class Program:
             size += (self.sizes[t] + 7) // 8 * 8
         self.define(node, node.name, " ".join(declarations), size)
         self.records[node.name] = fields
+        keep, drop = [], []
+        for i, t in enumerate(fields.values()):
+            if t in self.managed:
+                keep.append(f"{self.c_types[t]}_keep(v.f{i});")
+                drop.append(f"{self.c_types[t]}_drop(&v->f{i});")
+        if keep:
+            self.managed.add(node.name)
+            self.typedefs.append(
+                aggregate_helpers(self.c_types[node.name], " ".join(keep), " ".join(drop))
+            )
 
     def function(self, node: ast.FunctionDef):
         self.available(node.name, node)

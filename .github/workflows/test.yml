@@ -32,5 +32,13 @@ jobs:
       - name: Check generated binaries with sanitizers
         if: matrix.cc == 'gcc' && matrix.python == '3.14'
         env:
-          CC: gcc -fsanitize=address,undefined -fno-sanitize-recover=all
+          CC: gcc -DRK_CHECK_LEAKS -fsanitize=address,undefined -fno-sanitize-recover=all
         run: python -m unittest discover -s tests -v
+      - name: Package the Linux installer and VS Code extension
+        if: matrix.cc == 'gcc' && matrix.python == '3.14'
+        run: make package
+      - uses: actions/upload-artifact@v4
+        if: matrix.cc == 'gcc' && matrix.python == '3.14'
+        with:
+          name: Retak-linux
+          path: dist/Retak-*-linux.zip
