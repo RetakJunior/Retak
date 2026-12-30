@@ -34,6 +34,10 @@ class PackageTests(unittest.TestCase):
                 snippets = json.loads(vsix.read("extension/" + path.removeprefix("./")))
                 self.assertIn("for", [item["prefix"] for item in snippets.values()])
                 self.assertIn("pencere", [item["prefix"] for item in snippets.values()])
+                self.assertIn("web", [item["prefix"] for item in snippets.values()])
+                self.assertIn(
+                    "retak.preview", [c["command"] for c in manifest["contributes"]["commands"]]
+                )
                 language = json.loads(vsix.read("extension/language.json"))
                 self.assertIn(["{", "}"], language["brackets"])
             installer = home / name / "install.py"
@@ -42,6 +46,11 @@ class PackageTests(unittest.TestCase):
             for app in ("liste", "yilan"):
                 example = home / name / f"examples/masaustu/{app}.rtk"
                 self.assertIn("gtk_init_check", run("retak", "emit-c", example).stdout)
+            web = home / name / "examples/web/index.rtk"
+            run("retak", "check", web.with_suffix(".rtks"))
+            run("retak", "check", web.with_suffix(".rtkjs"))
+            run("retak", "web", "build", web, "-o", "Web örneği")
+            self.assertIn("Gökyüzü", (home / "Web örneği/index.html").read_text())
             example = home / name / "examples/moduller/main.rtk"
             self.assertIn("Kalan 5", run("retak", "run", example).stdout)
             run("retak", "build", example, "-o", "my app")

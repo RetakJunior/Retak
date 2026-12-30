@@ -1,0 +1,8 @@
+{
+  "scopeName": "source.retak-style",
+  "patterns": [
+    {"name": "keyword.control.retak-style", "match": "@theme\\b"},
+    {"name": "variable.other.retak-style", "match": "\\$[A-Za-z_][\\w-]*"},
+    {"include": "source.css"}
+  ]
+}

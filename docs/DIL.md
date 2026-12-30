@@ -1,4 +1,4 @@
-# Retak 0.4 dil kılavuzu
+# Retak 0.5 dil kılavuzu
 
 Kaynak dosyası UTF-8 biçimindedir. Bloklar `{` ile açılır ve `}` ile kapanır. Yorumlar `#` ile başlar. İsimlerde Türkçe karakterler kullanılabilir.
 
@@ -132,6 +132,10 @@ Dizi indisleri sıfırdan başlar. Negatif indisler geçersizdir. Uzunluk poziti
 `retak check` sözdizimi ve tip hatalarını dosya, satır ve sütunla bildirir. Çalışma anında tespit edilen taşma, sıfıra bölme, sonlu olmayan kayan noktalı sonuç, geçersiz indeks ve başarısız doğrulama hataları dosya ve satırla bildirilir. Program 1 koduyla durur.
 
 Derleyici tek bir değerin tahmini boyutunu 64 KiB ile sınırlar. Etkin çağrılar toplam 1 MiB hesaplama bütçesi paylaşır. Bütçeye parametreler, yerel ve geçici değerler ile çağrı başına 1 KiB dâhildir. Bu sınır özyinelemeyi kısıtlar. Gerçek yığın kullanımı C derleyicisine ve platforma bağlıdır. Döngülere süre sınırı uygulanmaz.
+
+## Web ve veritabanı
+
+`retak.web` HTTP isteklerini okur ve HTML yanıtı üretir. `retak.sqlite` hem terminal hem web programlarında parametreli SQL komutları çalıştırır. [Web kılavuzu](WEB.md) ayrıca `.rtks` temalarını, `.rtkjs` olaylarını ve VS Code önizlemesini açıklar.
 
 ## Masaüstü ve oyun
 

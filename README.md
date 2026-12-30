@@ -2,7 +2,7 @@
 
 Retak, statik tiplerle çalışan ve yerel makine koduna derlenen bir programlama dilidir. Kaynak dosyaları `.rtk` uzantısını kullanır.
 
-**0.4.0 · Deneysel** · Linux x86-64 · GCC ve Clang
+**0.5.0 · Deneysel** · Linux x86-64 · GCC ve Clang
 
 ```retak
 def kareler(n: int) -> list[int] {
@@ -19,11 +19,25 @@ print(sayılar.pop(), len(sayılar))  # 25 5
 
 **0.2’den geçiş** için girintili blokları `{ ... }` içine alın. `if`, `while` ve `for` başlıklarında parantez zorunludur. Eski bloklar derlenmez. [Yeni yazım ve geçiş örnekleri](docs/DIL.md#bloklar-ve-koşullar)
 
+## Retak 0.5 ile web
+
+[Yörünge](examples/web/index.rtk) örneğinde aynı `.rtk` programından statik bir sayfa veya SQLite kullanan bir sunucu uygulaması üretebilirsiniz. [Stil dosyası](examples/web/index.rtks) CSS’e, [tarayıcı olayları](examples/web/index.rtkjs) JavaScript’e çevrilir.
+
+```bash
+retak web dev examples/web/index.rtk --open
+retak web build examples/web/index.rtk
+retak web pack examples/web/index.rtk
+```
+
+İlk komut tarayıcıda localhost önizlemesini açar. Ctrl+C ile durdurabilirsiniz. İkinci komutun ürettiği `build/site/index.html` çift tıklamayla açılır. Üçüncü komutun çıktısını `python3 build/server/app.py` ile deneyebilirsiniz. SQLite’lı programları derlemek ve çalıştırmak için `libsqlite3.so.0` gerekir.
+
+VS Code’da web giriş dosyasını açıp dünya simgesine basabilirsiniz. [Web kılavuzu](docs/WEB.md) kurulum, sunucuya taşıma ve tüm örnekleri içerir.
+
 ## Kurulum
 
 Python 3.11 veya üstü, GCC ya da Clang ve C standart kitaplığının geliştirme dosyaları gerekir. Derleyici için ek Python paketi veya yönetici izni gerekmez.
 
-**Hazır paketle** `Retak-0.4.0-linux.zip` arşivini açın. İçindeki klasörde aşağıdaki komutları çalıştırın. Yalnızca terminal kurulumu için `--vscode` seçeneğini çıkarın.
+**Hazır paketle** `Retak-0.5.0-linux.zip` arşivini açın. İçindeki klasörde aşağıdaki komutları çalıştırın. Yalnızca terminal kurulumu için `--vscode` seçeneğini çıkarın.
 
 ```bash
 python3 install.py --vscode
@@ -37,8 +51,8 @@ retak run examples/moduller/main.rtk
 git clone https://github.com/RetakJunior/Retak.git
 cd Retak
 make package
-python3 -m zipfile -e dist/Retak-0.4.0-linux.zip build/kurulum
-python3 build/kurulum/Retak-0.4.0-linux/install.py --vscode
+python3 -m zipfile -e dist/Retak-0.5.0-linux.zip build/kurulum
+python3 build/kurulum/Retak-0.5.0-linux/install.py --vscode
 ```
 
 Kurucu önce küçük bir programı derleyip çalıştırır. Ardından tek dosyalık derleyiciyi `~/.local/bin/retak` konumuna koyar. Bu dizin `PATH` içinde yoksa kabuk profilinize `export PATH="$HOME/.local/bin:$PATH"` ekleyin ve yeni bir terminal açın. Kurulumdan sonra kaynak klasörünü taşıyabilirsiniz. Kurulumsuz kullanım için depodaki `./retak` veya paketteki `python3 retak.pyz` yeterlidir.
@@ -49,7 +63,7 @@ Kurucu önce küçük bir programı derleyip çalıştırır. Ardından tek dosy
 2. Güvendiğiniz bir klasörde `merhaba.rtk` açıp `print("Merhaba Retak!")` yazın.
 3. Sağ üstteki **▶** çalıştırır, **✓** tipleri ve sözdizimini denetler. Çıktı entegre terminalde görünür. Komut paletinde `Retak` araması da yapabilirsiniz.
 
-`for`, `forin`, `if`, `while` ve `def` yazıp önerilerden ilgili kod şablonunu seçebilirsiniz. Uzantı etkin dosyayı kaydeder ve o dosyanın klasöründe çalıştırır. Güvenilmeyen çalışma alanlarında program başlatmaz. Argüman vermek için terminali kullanın.
+`for`, `forin`, `if`, `while`, `def`, `pencere` ve `web` yazıp önerilerden ilgili kod şablonunu seçebilirsiniz. Uzantı etkin dosyayı kaydeder ve o dosyanın klasöründe çalıştırır. Güvenilmeyen çalışma alanlarında program başlatmaz. Argüman vermek için terminali kullanın.
 
 ## Komutlar
 
@@ -72,7 +86,7 @@ retak run examples/masaustu/yilan.rtk
 
 [Bugün](examples/masaustu/liste.rtk) tek oturumluk görev listesidir. [Filiz](examples/masaustu/yilan.rtk) bir Yılan oyunudur. Boşlukla başlayın, oklar veya WASD ile yön değiştirin. [Masaüstü kılavuzu](docs/MASAUSTU.md) pencere örneğini ve tüm çağrıları içerir.
 
-Kaynak depoda `make desktop` iki programı derleyip `dist/Retak-0.4.0-masaustu-linux-x86_64.tar.gz` arşivine koyar. Arşivi açtıktan sonra `./liste` veya `./yilan` çalıştırın. Bu dosyalar Retak kurulmadan da açılır.
+Kaynak depoda `make desktop` iki programı derleyip `dist/Retak-0.5.0-masaustu-linux-x86_64.tar.gz` arşivine koyar. Arşivi açtıktan sonra `./liste` veya `./yilan` çalıştırın. Bu dosyalar Retak kurulmadan da açılır.
 
 ## Bloklar ve döngüler
 

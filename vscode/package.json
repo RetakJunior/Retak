@@ -2,7 +2,7 @@
   "name": "retak",
   "displayName": "Retak",
   "description": "Retak dosyalarını renklendirin, denetleyin ve çalıştırın.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "RetakJunior",
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages"],
@@ -15,29 +15,42 @@
     "languages": [{
       "id": "retak", "aliases": ["Retak", "retak"], "extensions": [".rtk"],
       "configuration": "./language.json"
+    }, {
+      "id": "retak-style", "aliases": ["Retak Stil"], "extensions": [".rtks"],
+      "configuration": "./style-language.json"
+    }, {
+      "id": "retak-browser", "aliases": ["Retak Tarayıcı"], "extensions": [".rtkjs"],
+      "configuration": "./language.json"
     }],
     "snippets": [{"language": "retak", "path": "./snippets.json"}],
     "grammars": [{
       "language": "retak", "scopeName": "source.retak", "path": "./retak.tmLanguage.json"
+    }, {
+      "language": "retak-style", "scopeName": "source.retak-style", "path": "./retak-style.tmLanguage.json"
+    }, {
+      "language": "retak-browser", "scopeName": "source.retak-browser", "path": "./retak-browser.tmLanguage.json"
     }],
     "commands": [
+      {"command": "retak.preview", "category": "Retak", "title": "Web önizlemesini aç", "icon": "$(globe)"},
       {"command": "retak.run", "category": "Retak", "title": "Dosyayı çalıştır", "icon": "$(play)"},
       {"command": "retak.check", "category": "Retak", "title": "Dosyayı denetle", "icon": "$(check)"}
     ],
     "menus": {
       "editor/title": [
         {"command": "retak.run", "when": "resourceLangId == retak && isWorkspaceTrusted", "group": "navigation@1"},
-        {"command": "retak.check", "when": "resourceLangId == retak && isWorkspaceTrusted", "group": "navigation@2"}
+        {"command": "retak.preview", "when": "(resourceLangId == retak || resourceLangId == retak-style || resourceLangId == retak-browser) && isWorkspaceTrusted", "group": "navigation@3"},
+        {"command": "retak.check", "when": "(resourceLangId == retak || resourceLangId == retak-style || resourceLangId == retak-browser) && isWorkspaceTrusted", "group": "navigation@2"}
       ],
       "commandPalette": [
         {"command": "retak.run", "when": "editorLangId == retak && isWorkspaceTrusted"},
-        {"command": "retak.check", "when": "editorLangId == retak && isWorkspaceTrusted"}
+        {"command": "retak.preview", "when": "(editorLangId == retak || editorLangId == retak-style || editorLangId == retak-browser) && isWorkspaceTrusted"},
+        {"command": "retak.check", "when": "(editorLangId == retak || editorLangId == retak-style || editorLangId == retak-browser) && isWorkspaceTrusted"}
       ]
     },
     "problemMatchers": [{
       "name": "retak", "owner": "retak", "fileLocation": "absolute",
       "pattern": {
-        "regexp": "^(.+?\\.rtk):(\\d+):(?:(\\d+): hata:| Retak:) (.*)$",
+        "regexp": "^(.+?\\.rtk(?:js|s)?):(\\d+):(?:(\\d+): hata:| Retak:) (.*)$",
         "file": 1, "line": 2, "column": 3, "message": 4
       }
     }]

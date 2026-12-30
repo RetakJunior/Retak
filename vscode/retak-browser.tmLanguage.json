@@ -1,0 +1,8 @@
+{
+  "scopeName": "source.retak-browser",
+  "patterns": [
+    {"name": "keyword.control.retak-browser", "match": "\\bon\\b"},
+    {"name": "support.function.retak-browser", "match": "\\b(value|set_theme|theme|text|toggle|focus|has|add|remove|prevent)\\b"},
+    {"include": "source.retak"}
+  ]
+}

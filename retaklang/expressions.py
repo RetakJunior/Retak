@@ -3,16 +3,17 @@
 import ast
 import math
 
-from .desktop import FUNCTIONS
 from .emitter import Emitter
 from .model import ALIASES, FILE_OPS, INTEGERS, NUMBERS, Value, c_string, fail, integer, literal
 from .program import Program
+from .stdlib import FUNCTIONS, PREFIXES
 
 
 class Expressions(Emitter):
     def __init__(self, program: Program):
         super().__init__(program)
-        self.desktop = False
+        self.modules = set()
+        self.print_node = None
         self.locals: dict[str, Value] = {}
 
     def hint(self, node: ast.expr) -> str | None:
@@ -31,7 +32,7 @@ class Expressions(Emitter):
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             name = node.func.id
             if name in FUNCTIONS:
-                return FUNCTIONS[name][1][0]
+                return FUNCTIONS[name][2][0]
             if name in self.program.functions:
                 return self.program.functions[name].result
             if name in ("len", "argc"):
@@ -294,13 +295,19 @@ class Expressions(Emitter):
             fail(node, "yalnızca adla ve konumsal argümanlarla çağrı yapılabilir")
         name = node.func.id
         if name in FUNCTIONS:
-            self.desktop = True
-            operation, (result, *params) = FUNCTIONS[name]
+            module, operation, (result, *params) = FUNCTIONS[name]
+            self.modules.add(module)
             if len(node.args) != len(params):
-                fail(node, f"desktop.{operation} için {len(params)} argüman bekleniyor")
+                fail(node, f"{module}.{operation} için {len(params)} argüman bekleniyor")
+            if module == "sqlite" or (module == "web" and operation == "html"):
+                first = node.args[0]
+                if not isinstance(first, ast.Constant) or not isinstance(first.value, str):
+                    fail(first, f"{module}.{operation} için ilk argüman metin sabiti olmalı")
+            if module == "sqlite":
+                self.program.list_type("str")
             args = [self.expr(arg, t).code for arg, t in zip(node.args, params, strict=True)]
             args.append(f"RK_AT({node.lineno})")
-            call = f"rk_ui_{operation}({', '.join(args)})"
+            call = f"{PREFIXES[module]}_{operation}({', '.join(args)})"
             if result == "void":
                 self.emit(call + ";")
                 return Value("void", "")
@@ -308,6 +315,7 @@ class Expressions(Emitter):
         if name in FILE_OPS:
             return self.file_operation(node, name)
         if name == "print":
+            self.print_node = node
             return self.print_values(node)
         fn = self.program.functions.get(name)
         fields = self.program.records.get(name)

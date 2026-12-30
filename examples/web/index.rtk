@@ -1,0 +1,111 @@
+import retak.web as web
+import retak.sqlite as db
+import sky
+
+def main() {
+    if (web.path() != "/") {
+        web.status(404)
+        web.text("Sayfa bulunamadı.")
+        return
+    }
+
+    notlar: list[str] = []
+    if (not web.is_static()) {
+        db.execute("CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL)", [])
+        if (web.method() = "POST") {
+            notum = web.form("note")
+            if (len(notum) = 0 or len(notum) > 240) {
+                web.status(422)
+                web.text("Gözlem 1–240 karakter olmalı.")
+                return
+            }
+            db.execute("INSERT INTO notes(body) VALUES (?)", [notum])
+            web.status(303)
+            return
+        }
+        notlar = db.query("SELECT body FROM notes ORDER BY id DESC LIMIT 20", [])
+    }
+
+    web.html("""<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yörünge · Gökyüzü günlüğü</title>
+  <link rel="stylesheet" href="index.css">
+  <script defer src="index.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#entry" aria-label="Gözlem formuna git">
+    <svg width="39" height="39" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <circle cx="20" cy="20" r="11" fill="currentColor"/>
+      <ellipse cx="20" cy="20" rx="21" ry="6" transform="rotate(-34 20 20)" stroke="currentColor" stroke-width="1.7"/>
+      <circle cx="30" cy="5" r="2.3" fill="currentColor"/>
+    </svg>Yörünge
+  </a>
+  <button class="theme" id="theme" type="button">
+    <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>
+    </svg><span id="theme-label">Açık tema</span>
+  </button>
+</header>
+<main>
+  <section class="sky" aria-label="Gece manzarası">
+""")
+    sky.draw()
+    web.html("""
+    <div class="intro">
+      <span class="kicker">✦ &nbsp; GÖZLEM DEFTERİ</span>
+      <h1>Gökyüzü günlüğü</h1>
+      <p>Başını kaldır. Bu gece neler gördün?</p>
+    </div>
+  </section>
+  <div class="columns">
+    <section class="editor">
+      <h2>Yeni gözlem</h2>
+      <form id="entry" action="/" method="post">
+        <label for="note">Gözlem notun</label>
+        <textarea id="note" name="note" maxlength="240" required
+          placeholder="Ayın çevresinde ince bir ışık halkası vardı…"></textarea>
+""")
+    if (web.is_static()) {
+        web.html("""
+        <button type="button" id="preview">Notu önizle <span>→</span></button>
+        <p class="hint">Çevrimdışı önizleme · Notlar kaydedilmez.</p>
+""")
+    } else {
+        web.html("""
+        <button type="submit">Gözlemi kaydet <span>→</span></button>
+        <p class="hint">Bu defter ortak. Kişisel bilgi paylaşma.</p>
+""")
+    }
+    web.html("""
+      </form>
+    </section>
+    <section class="log" aria-live="polite">
+""")
+    if (web.is_static()) {
+        web.html("""<h2>Önizleme</h2>
+        <p id="draft" class="empty">Yazdığın notu burada görebilirsin.</p>""")
+    } else {
+        web.html("<h2>Son gözlemler</h2>")
+        if (len(notlar) = 0) {
+            web.html("""<p class="empty">Henüz kayıt yok. İlk gözlemini ekle.</p>""")
+        }
+        web.html("<ol>")
+        for (notum in notlar) {
+            web.html("<li>")
+            web.text(notum)
+            web.html("</li>")
+        }
+        web.html("</ol>")
+    }
+    web.html("""
+    </section>
+  </div>
+</main>
+<footer><span>Yörünge</span> <span>Retak 0.5 ile geliştirildi</span></footer>
+</body>
+</html>""")
+}

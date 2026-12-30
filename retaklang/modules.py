@@ -3,9 +3,9 @@
 import ast
 from pathlib import Path
 
-from .desktop import EXPORTS
 from .model import BUILTINS, fail
 from .parser import parse
+from .stdlib import EXPORTS
 
 
 class Qualify(ast.NodeTransformer):
@@ -77,8 +77,8 @@ class Loader:
         self.collect(parse(source, filename), "")
 
     def load(self, module, node):
-        if module == "retak.desktop":
-            return EXPORTS
+        if module in EXPORTS:
+            return EXPORTS[module]
         path = self.root.joinpath(*module.split(".")).with_suffix(".rtk")
         try:
             path = path.resolve()

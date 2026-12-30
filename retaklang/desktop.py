@@ -29,8 +29,5 @@ SIGNATURES = {
     "primary": (VOID, INT),
     "activated": (BOOL, INT),
 }
-EXPORTS = {name: "@desktop." + name for name in SIGNATURES}
-FUNCTIONS = {symbol: (name, SIGNATURES[name]) for name, symbol in EXPORTS.items()}
-
 MARKER = "#define RK_DESKTOP 1\n"
 LIBRARIES = ["gtk-3.so.0", "gdk-3.so.0", "gobject-2.0.so.0", "cairo.so.2"]

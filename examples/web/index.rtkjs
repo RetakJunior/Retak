@@ -1,0 +1,18 @@
+on("theme", "click") {
+    if (theme() = "default") {
+        set_theme("light")
+        text("theme-label", "Koyu tema")
+    } else {
+        set_theme("default")
+        text("theme-label", "Açık tema")
+    }
+}
+
+on("preview", "click") {
+    if (value("note") = "") {
+        text("draft", "Önce bir not yaz.")
+        focus("note")
+    } else {
+        text("draft", value("note"))
+    }
+}

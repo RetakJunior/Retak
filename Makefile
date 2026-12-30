@@ -24,3 +24,10 @@ desktop:
 
 test-desktop: desktop
 	xvfb-run -a $(PYTHON) tests/desktop_smoke.py
+
+.PHONY: web test-web
+web:
+	$(PYTHON) tools/web_package.py
+
+test-web:
+	$(PYTHON) tests/web_smoke.py

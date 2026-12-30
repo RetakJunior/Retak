@@ -1,4 +1,17 @@
 {
+  "Web sayfası": {
+    "prefix": "web",
+    "body": [
+      "import retak.web as web",
+      "",
+      "web.html(\"\"\"<!doctype html>",
+      "<html lang=\"tr\"><head>",
+      "<meta charset=\"utf-8\"><title>${1:Retak}</title>",
+      "<link rel=\"stylesheet\" href=\"index.css\">",
+      "<script defer src=\"index.js\"></script>",
+      "</head><body><h1>${0:Merhaba!}</h1></body></html>\"\"\")"
+    ]
+  },
   "Masaüstü penceresi": {
     "prefix": "pencere",
     "body": [

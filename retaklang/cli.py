@@ -8,16 +8,18 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import __version__
+from . import __version__, web
 from .compiler import compile_source
 from .desktop import LIBRARIES, MARKER
 from .model import CompileError
+from .stdlib import SQLITE
 
 
 def options(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="retak", description="Retak yerel kod derleyicisi")
     parser.add_argument("-V", "--version", action="version", version=f"Retak {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
+    web.configure(commands)
     for name, help_text in (
         ("run", "derle ve çalıştır"),
         ("build", "yerel çalıştırılabilir dosya oluştur"),
@@ -56,6 +58,8 @@ def native(code: str, output: Path, level: str):
     ]
     if code.startswith(MARKER):
         flags.extend(f"-l:lib{library}" for library in LIBRARIES)
+    if code.removeprefix(MARKER).startswith(SQLITE):
+        flags.append("-l:libsqlite3.so.0")
     result = subprocess.run([*cc, *flags], check=False, input=code.encode("utf-8"))
     if result.returncode:
         hint = " (masaüstü için GTK 3 ve Cairo gerekli)" if code.startswith(MARKER) else ""
@@ -64,6 +68,12 @@ def native(code: str, output: Path, level: str):
 
 def execute(opts: argparse.Namespace) -> int:
     path = opts.source
+    if opts.command == "web":
+        return web.execute(opts, native)
+    if opts.command == "check" and path.suffix in web.COMPILERS:
+        web.asset(path)
+        print(f"{path} OK")
+        return 0
     if path.suffix != ".rtk":
         raise ValueError("kaynak uzantısı .rtk olmalı")
     source = path.read_text(encoding="utf-8")
@@ -102,7 +112,10 @@ def execute(opts: argparse.Namespace) -> int:
 def main() -> int:
     try:
         return execute(options(sys.argv[1:]))
-    except (OSError, ValueError) as error:
+    except CompileError as error:
+        print(error.display("<retak>", ""), file=sys.stderr)
+        return 1
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"retak: {error}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

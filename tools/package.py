@@ -76,8 +76,11 @@ def main():
             ROOT / "README.md",
             ROOT / "docs/DIL.md",
             ROOT / "docs/MASAUSTU.md",
+            ROOT / "docs/WEB.md",
             ROOT / "benchmarks/README.md",
             *sorted((ROOT / "examples").rglob("*.rtk")),
+            *sorted((ROOT / "examples/web").glob("*.rtks")),
+            *sorted((ROOT / "examples/web").glob("*.rtkjs")),
         ]:
             put(archive, name + "/" + str(file.relative_to(ROOT)), file.read_bytes())
     print(bundle)

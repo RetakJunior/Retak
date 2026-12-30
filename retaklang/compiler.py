@@ -10,6 +10,7 @@ from .model import INTEGERS, CompileError, Value, c_string, fail
 from .parser import CountedFor
 from .program import Program
 from .reductions import bulk_append, reduction_bound
+from .stdlib import SQLITE, WEB
 
 # The budget counts source values and compiler temporaries, not actual machine
 # stack offsets. Passing it by value also covers calls through mutual recursion.
@@ -308,14 +309,31 @@ class Compiler(Expressions):
             raise CompileError("üst düzey yerel değerler çağrı bütçesini aşıyor")
         prototypes.append(f"enum {{ rk_script_cost = {self.storage} }};")
         runtime = files("retaklang").joinpath("runtime.h").read_text(encoding="utf-8")
-        if self.desktop:
+        markers = ""
+        extra = []
+        if "desktop" in self.modules:
+            markers += MARKER
             for header in ("desktop_abi.h", "desktop.h"):
                 runtime += "\n" + files("retaklang").joinpath(header).read_text(encoding="utf-8")
-        return (MARKER if self.desktop else "") + "\n".join(
+        if "sqlite" in self.modules:
+            markers += SQLITE
+            # The SQL adapter uses the same generated ownership helpers as user lists.
+            symbol = self.types["list[str]"]
+            sql = files("retaklang").joinpath("sqlite.h").read_text(encoding="utf-8")
+            extra.append(sql.replace("RK_STRINGS", symbol))
+        if "web" in self.modules:
+            if self.print_node:
+                fail(self.print_node, "web yanıtında print yerine web.text veya web.html kullanın")
+            if "desktop" in self.modules:
+                raise CompileError("web ve masaüstü aynı programda kullanılamaz")
+            markers += WEB
+            extra.append(files("retaklang").joinpath("web.h").read_text(encoding="utf-8"))
+        return markers + "\n".join(
             [
                 f"#define RK_SOURCE {c_string(filename)}",
                 runtime,
                 *p.typedefs,
+                *extra,
                 *prototypes,
                 *self.lines,
                 "",

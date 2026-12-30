@@ -61,3 +61,23 @@ jobs:
         with:
           name: Retak-desktop-linux
           path: dist/Retak-*-masaustu-linux-x86_64.tar.gz
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright gunicorn
+          python -m playwright install --with-deps chromium --only-shell
+      - name: Test file URLs, live preview and WSGI with Chromium
+        run: make test-web
+      - name: Package the example web project
+        run: make web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Retak-web-linux
+          path: dist/Retak-*-web-linux-x86_64.tar.gz

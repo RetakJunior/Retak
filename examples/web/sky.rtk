@@ -1,0 +1,50 @@
+import retak.web as web
+
+def draw() {
+    web.html("""<svg class="landscape" viewBox="0 0 1120 328" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+  <linearGradient id="sky" x2="0.18" y2="1">
+    <stop stop-color="#151634"/><stop offset=".48" stop-color="#393775"/>
+    <stop offset=".82" stop-color="#a16f99"/><stop offset="1" stop-color="#ffba91"/>
+  </linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ffdc99" stop-opacity=".36"/><stop offset="1" stop-color="#f7b398" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fade"><stop stop-color="#111334" stop-opacity=".82"/><stop offset="1" stop-color="#18113c" stop-opacity="0"/></linearGradient>
+  <linearGradient id="tail"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffeaca"/></linearGradient>
+  <pattern id="stars" width="241" height="153" patternUnits="userSpaceOnUse" fill="#fff4e3">
+    <circle cx="4" cy="7" r="1.2"/><circle cx="67" cy="129" r="1"/><circle cx="148" cy="90" r=".7"/>
+    <circle cx="90" cy="13" r=".8"/><circle cx="182" cy="59" r=".8"/><circle cx="40" cy="69" r=".8"/>
+    <circle cx="112" cy="100" r="1.4"/><circle cx="135" cy="31" r="1.6"/><circle cx="238" cy="109" r=".6"/>
+    <circle cx="72" cy="91" r=".7"/><circle cx="214" cy="35" r=".7"/><circle cx="83" cy="116" r=".6"/>
+    <circle cx="11" cy="46" r=".75"/><circle cx="148" cy="141" r=".6"/><circle cx="28" cy="100" r="1.1"/>
+  </pattern>
+  <path id="fir" d="M0 0l-7 23 4-2-8 17 5-2-10 20 13-3v9h6v-9l13 3-10-20 5 2-8-17 4 2z"/>
+  <path id="star" d="M0 -8L1.6 -1.6 8 0 1.6 1.6 0 8-1.6 1.6-8 0-1.6-1.6Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h1120v328H0z"/>
+<path fill="url(#stars)" opacity=".82" d="M0 0h1120v255H0z"/>
+<circle fill="url(#glow)" cx="852" cy="114" r="167"/>
+<path fill="#ffe6ae" d="M871 65 A53 53 0 1 0 899 145 A52 52 0 0 1 871 65"/>
+<path d="M518 155L706 44" stroke="url(#tail)" stroke-width="1.5"/>
+<g fill="#fff5d6">
+  <use href="#star" x="706" y="44"/><use href="#star" x="967" y="93"/>
+  <use href="#star" x="552" y="78"/><use href="#star" x="734" y="164"/>
+  <use href="#star" x="1048" y="42"/>
+</g>
+<path fill="#786596" d="M0 230L125 147 309 237 411 201 450 214 558 159 638 219 668 206 767 259 938 176 969 189 1073 135 1120 163V328H0Z"/>
+<path fill="#d9b6c1" d="M484 197L558 159 622 207 565 178 570 192 542 177 528 186 521 181ZM990 178L1073 135 1120 163 1075 150 1085 162 1063 150 1041 167 1047 154Z"/>
+<path fill="#484576" d="M0 200L256 263 479 217 599 264 749 193 779 205 824 187 937 247 1049 208 1120 198V328H0Z"/>
+<path fill="#2b305b" d="M0 205L97 227 232 202 491 278 615 246 810 310 983 219 1120 189V328H0Z"/>
+<path fill="#171e43" d="M0 222Q164 244 260 266T566 309L723 328H0ZM668 328Q832 261 932 260T1120 185V328Z"/>
+<g fill="#111733">
+  <use href="#fir" transform="translate(1000 200) scale(1.7)"/>
+  <use href="#fir" transform="translate(1040 182) scale(1.9)"/>
+  <use href="#fir" transform="translate(1080 125) scale(2.8)"/>
+  <use href="#fir" transform="translate(1120 155) scale(2)"/>
+  <use href="#fir" transform="translate(941 231) scale(1.2)"/>
+  <use href="#fir" transform="translate(914 246) scale(.85)"/>
+  <use href="#fir" transform="translate(834 266) scale(.9)"/>
+  <path d="M0 261Q188 256 341 300T810 303L1120 239V328H0Z"/>
+</g>
+<path fill="url(#fade)" d="M0 0h740v328H0z"/>
+</svg>""")
+}
