@@ -1,0 +1,6 @@
+n = int(arg(0))
+toplam = 0
+for (i in range(n)) {
+    toplam += len("Güneş doğarken İstanbul ve İzmir • Retak ile metin işlemleri")
+}
+print(toplam)

@@ -1,10 +1,11 @@
-# Retak 0.5 ile web
+# Retak 0.6 ile web
 
+[web.open şablonları ve proje araçları](RETAK06.md)
 **Yörünge** örneği bir gökyüzü günlüğüdür. Aynı kaynak kodla çevrimdışı bir sayfa, yerel bir geliştirme sitesi ve sunucuda çalışan ortak bir defter oluşturur.
 
 ## Hazır web paketini dene
 
-`Retak-0.5.0-web-linux-x86_64.tar.gz` arşivini çıkar. Klasörlerin içinde şunları bulacaksın.
+`Retak-0.6.0-web-linux-x86_64.tar.gz` arşivini çıkar. Klasörlerin içinde şunları bulacaksın.
 
 - **site** klasöründeki `index.html` dosyasına çift tıkla. Temayı değiştir, bir not yaz ve **Notu önizle** düğmesine bas. Bu kipte kayıt yapılmaz. HTML, CSS ve JS dosyalarını aynı klasörde tut.
 - **server** klasöründe `python3 app.py --port 8000` çalıştır. Tarayıcıda `http://localhost:8000/` adresini aç. **Gözlemi kaydet** ile eklenen notlar SQLite’a yazılır ve sayfa yenilendiğinde görünür. Sunucuyu Ctrl+C ile durdurabilirsin.

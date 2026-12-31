@@ -1,6 +1,9 @@
 {
   "scopeName": "source.retak",
   "patterns": [
+    {"name":"keyword.control.retak","match":"\\bweb\\.open\\b"},
+    {"name":"variable.other.retak","match":"\\?[\\p{L}_][\\p{L}\\d_]*"},
+    {"name":"entity.name.tag.html","match":"</?[a-zA-Z][a-zA-Z0-9-]*"},
     {"name": "comment.line.number-sign.retak", "match": "#.*$"},
     {"name": "string.quoted.double.retak", "begin": "\"", "end": "\"", "patterns": [{"include": "#escape"}]},
     {"name": "string.quoted.single.retak", "begin": "'", "end": "'", "patterns": [{"include": "#escape"}]},

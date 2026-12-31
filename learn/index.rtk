@@ -1,23 +1,23 @@
-import retak.web as w
+import retak.web as web
 from dersler import Ders, tümü, hesap_modülü
 import cizim
 
 def ok() {
-    w.html("""<svg class="line" aria-hidden="true" viewBox="0 0 24 24"><use href="#ok"/></svg>""")
+    web.html("""<svg class="line" aria-hidden="true" viewBox="0 0 24 24"><use href="#ok"/></svg>""")
 }
 
 def üst() {
-    w.html("""<!doctype html>
+    web.html("""<!doctype html>
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Retak öğren · Uygulamalı Türkçe dersler</title>
-<meta name="description" content="Retak programlama dilini 12 kısa dersle öğren. Kodları dene, soruları çöz ve kendi web sayfanı oluştur.">
+<meta name="description" content="Retak programlama dilini 90 dersle öğren. Kodları dene, soruları çöz ve kendi web sayfanı oluştur.">
 <link rel="stylesheet" href="index.css"><script defer src="index.js"></script>
 </head><body id="anasayfa">""")
     cizim.simgeler()
-    w.html("""<header><div class="wrap bar">
+    web.html("""<header><div class="wrap bar">
 <a class="brand" href="#anasayfa"><svg viewBox="-2 0 36 27" aria-hidden="true"><use href="#tilki"/></svg>Retak</a>
-<nav id="nav"><a href="#dersler">Dersler</a><a href="#ornekler">Örnekler</a>
+<nav id="nav"><a href="#dersler">Dersler</a><a href="#editor">Playground</a><a href="#ornekler">Örnekler</a>
 <a href="https://github.com/RetakJunior/Retak/blob/main/docs/DIL.md">Dil kılavuzu <span>↗</span></a></nav>
 <div class="actions">
 <button id="tema" aria-label="Açık ve koyu tema arasında geçiş yap" title="Temayı değiştir">
@@ -31,42 +31,40 @@ def üst() {
 }
 
 def kart(d: Ders) {
-    w.html('<a class="card" href="#ders-')
-    w.text(d.no)
-    w.html('"><div class="meta">')
+    web.html('<a class="card" href="#konu-')
+    web.text(d.no)
+    web.html('"><div class="meta">')
     cizim.ikon(d.no)
-    w.html('<span class="tag">DERS ')
-    w.text(d.no)
-    w.html('</span><span class="status"></span></div><h3>')
-    w.text(d.başlık)
-    w.html('</h3><p>')
-    w.text(d.özet)
-    w.html("""</p><div class="bottom"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>""")
-    w.text(d.süre)
+    web.html('<span class="tag">DERS ')
+    web.text(d.no)
+    web.html('</span><span class="status"></span></div><h3>')
+    web.text(d.başlık)
+    web.html('</h3><p>')
+    web.text(d.özet)
+    web.html("""</p><div class="bottom"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>""")
+    web.text(d.süre)
     ok()
-    w.html('</div></a>')
+    web.html('</div></a>')
 }
 
 def giriş(liste: list[Ders]) {
-    w.html("""<div class="home">
+    web.html("""<div class="home">
 <section class="hero"><div class="lead">
 <h1>Retak öğren<span>.</span></h1>
-<p>İlk kod satırından kendi web sayfana kadar Retak’ı kısa dersler ve alıştırmalarla adım adım öğren.</p>
-<div class="buttons"><a class="btn primary" id="start" href="#ders-01"><span>Öğrenmeye başla</span>""")
+<p>İlk satırından kendi web sitene ve oyununa. 90 uygulamalı dersle Retak’ı adım adım öğren.</p>
+<div class="buttons"><a class="btn primary" id="start" href="#konu-01"><span>Öğrenmeye başla</span>""")
     ok()
-    w.html("""</a><a class="btn" href="#kurulum"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9 0h7"/></svg>Kurulum</a></div></div>""")
+    web.html("""</a><a class="btn" href="#kurulum"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9 0h7"/></svg>Kurulum</a></div></div>""")
     cizim.manzara()
-    w.html("""</section><section id="dersler">
+    web.html("""</section><section id="dersler">
 <div class="section-title"><h2>Dersler</h2>
 <div class="progress"><div id="meter" aria-hidden="true">""")
-    for (d in liste) {
-        w.html('<i></i>')
-    }
-    w.html('</div><span><b id="score">0</b> / 12 tamamlandı</span></div></div><div class="grid">')
+    web.html('<i></i>')
+    web.html('</div><span><b id="score">0</b> / 90 tamamlandı</span></div></div><div id="chapters"></div><div class="grid">')
     for (d in liste) {
         kart(d)
     }
-    w.html("""</div></section>
+    web.html("""</div></section>
 <section id="ornekler"><h2>Örnek projeler</h2>
 <div class="grid">
 <a class="project" href="https://github.com/RetakJunior/Retak/blob/main/examples/masaustu/liste.rtk">Bugün ↗<small>Masaüstü görev listesi</small></a>
@@ -76,94 +74,163 @@ def giriş(liste: list[Ders]) {
 }
 
 def kod(ad: str, metin: str) {
-    w.html('<div class="code"><div class="codebar"><span>')
-    w.text(ad)
-    w.html('</span><button class="copy" type="button">Kopyala</button></div><pre><code>')
-    w.text(metin)
-    w.html('</code></pre></div>')
+    web.html('<div class="code"><div class="codebar"><span>')
+    web.text(ad)
+    web.html('</span><button class="copy" type="button">Kopyala</button></div><pre><code>')
+    web.text(metin)
+    web.html('</code></pre></div>')
 }
 
 def sayfa(d: Ders) {
-    w.html('<article id="ders-')
-    w.text(d.no)
-    w.html('"><span class="tag">DERS ')
-    w.text(d.no)
-    w.html(' · ')
-    w.text(d.süre)
-    w.html('</span><h1>')
-    w.text(d.başlık)
-    w.html('</h1><p>')
-    w.text(d.anlatım)
-    w.html('</p><a class="install-link" href="#kurulum">Retak kurulumu →</a>')
-    if (d.no = "08") {
+    web.html('<article id="konu-')
+    web.text(d.no)
+    web.html('"><span class="tag">DERS ')
+    web.text(d.no)
+    web.html(' · ')
+    web.text(d.süre)
+    web.html('</span><h1>')
+    web.text(d.başlık)
+    web.html('</h1><p>')
+    web.text(d.anlatım)
+    web.html('</p><a class="install-link" href="#kurulum">Retak kurulumu →</a>')
+    if (d.no = "37") {
         kod("hesap.rtk", hesap_modülü())
     }
     kod("dene.rtk", d.kod)
-    if (d.no = "12") {
+    if (d.tür = "web") {
         kod("Terminal", "retak web dev dene.rtk --open")
-        w.html('<h3>Tarayıcıda ?ad=Ada ile</h3>')
+        web.html('<h3>Statik HTML çıktısı</h3>')
     } else {
         kod("Terminal", "retak dene.rtk")
-        w.html('<h3>Beklenen çıktı</h3>')
-    }
-    w.html('<pre class="result">')
-    w.text(d.çıktı)
-    w.html('</pre><h3>Sıra sende</h3><p>')
-    w.text(d.dene)
-    w.html('</p><div class="quiz"><h3>Kendini sına</h3><p>')
-    w.text(d.soru)
-    w.html('</p>')
-    for (i in range(3)) {
-        if (i = d.doğru) {
-            w.html('<button data-correct>')
+        if (d.tür = "desktop") {
+            web.html('<p class="local">Linux · GTK 3 ve Cairo · Yerel uygulama</p><h3>Pencerede</h3>')
         } else {
-            w.html('<button>')
+            web.html('<h3>Beklenen çıktı</h3>')
         }
-        w.text(d.seçenek[i])
-        w.html('</button>')
     }
-    w.html('<div role="status"><p class="retry" hidden>Tekrar dene. Yukarıdaki örneği adım adım izle.</p><p class="success" hidden><b>Doğru!</b> ')
-    w.text(d.neden)
-    w.html('</p></div></div></article>')
+    web.html('<pre class="result">')
+    web.text(d.çıktı)
+    web.html('</pre><h3>Sıra sende</h3><p class="task">')
+    web.text(d.dene)
+    web.html('</p>')
+    if (d.tür != "desktop") {
+        web.html('<button class="open-editor btn">▷ Editörde dene</button>')
+    }
+    proje(d.no)
+    web.html('<details><summary>Çözümü incele</summary>')
+    kod("Çözüm", d.çözüm)
+    if (d.tür != "desktop") {
+        web.html('<pre class="result">')
+        web.text(d.sonuç)
+        web.html('</pre>')
+    }
+    web.html('</details><div class="quiz"><template><strong>')
+    web.text(d.soru)
+    web.html('</strong>')
+    for (cevap in d.seçenek) {
+        web.html('<span>')
+        web.text(cevap)
+        web.html('</span>')
+    }
+    web.html('</template></div></article>')
+}
+
+def proje(no: str) {
+    if (no = "12") {
+        web.html("""<h3>Proje kontrolü</h3><p>Metreyi kilometre ve metreye çeviren aracını 0, 999, 1000 ve 1001 için çalıştır. Kilometreyi tekrar metreye çevirip kalanı ekle. Başlangıç sayısına dönmelisin.</p>""")
+    } else if (no = "27") {
+        web.html("""<h3>Proje kontrolü</h3><p>Dört öğrenci için sonuç tablosu oluştur. 0/5, 3/5, 4/5 ve 5/5 durumlarında sırasıyla 0, 60, 80 ve 100 görmelisin. Doğru sayısının soru sayısını aştığı bir kaydı rapordan çıkar.</p>""")
+    } else if (no = "42") {
+        web.html("""<h3>Proje kontrolü</h3><p>Yerelde görevleri dosyada sakla. İlk çalıştırmada iki görev ekle. İkinci çalıştırmada dosyayı oku. Bir görev ekledikten sonra programı yeniden başlat ve üç satır olduğunu doğrula.</p>""")
+    } else if (no = "54") {
+        web.html("""<h3>Ölçüm defteri</h3><p>Girdi boyutu, derleme seçeneği, sonuç ve süre sütunlarıyla tablo hazırla. Aynı girdiyi iki yöntemde ayrı ayrı dene. Sonuçlar farklıysa önce hatayı bul. <a class="install-link" href="https://github.com/RetakJunior/Retak/blob/main/docs/RETAK06.md">Örnek ölçüm tablosu ↗</a></p>""")
+    } else if (no = "69") {
+        web.html("""<h3>Yayıma hazırla</h3><p>Boş notu reddet. Bir not kaydet, sayfayı yenile ve ikinci bir kayıt oluşmadığını doğrula. Veritabanı dosyasını dağıtımın dışında tut. <a class="install-link" href="https://github.com/RetakJunior/Retak/tree/main/examples/web">Form, stil ve sunucu çözümü ↗</a></p>""")
+    } else if (no = "76" or no = "81") {
+        web.html("""<h3>Masaüstü kontrolü</h3><p>Pencereyi yeniden aç, klavye ve fareyi ayrı ayrı kullan. Escape ile çık. Oyun döngüsünde giriş, durum güncelleme ve çizimi ayır. <a class="install-link" href="https://github.com/RetakJunior/Retak/tree/main/examples/masaustu">Görev listesi ve oyun çözümleri ↗</a></p>""")
+    } else if (no = "90") {
+        web.html("""<h3>Bitirme projesi</h3><ol>
+<li>retak init depo ile başla. Satış hesabını src/stok.rtk modülüne taşı.</li>
+<li>src/test_stok.rtk içinde sıfır, negatif, tam stok ve stok fazlası siparişleri sına. retak test ile çalıştır.</li>
+<li>86 ve 87. derslerdeki sorguları birleştir. Ürün adını parametreyle bağla. Yeterli stok varsa tek bir UPDATE ile düş.</li>
+<li>10 kalemle başla. 3 sat, programı yeniden aç. 8 adetlik isteği reddet ve kalan 7 kalemi raporla.</li>
+<li>retak build -O3 src/main.rtk -o depo_app ile paketle. Bir başkasının kurup denemesi için gerekli kitaplıkları, komutları ve örnek sonucu README dosyana yaz.</li>
+</ol><p>Başarı ölçütün, verinin yeniden açılışta korunması ve hiçbir geçersiz siparişin stoğu azaltmamasıdır. Aşağıdaki çözüm hesaplama adımını gösterir. Depolama ile paketleme sana ait.</p>""")
+    }
+}
+
+def editor() {
+    web.open {
+        <section class="studio" id="editor" aria-label="Retak Playground">
+            <div class="section-title">
+                <h2>Playground</h2>
+                <a class="back" id="close-editor" href="#dersler">Derslere dön →</a>
+            </div>
+            <p>Kodun bu tarayıcıda çalışır. Taslakların bu cihazda saklanır. Dosya işlemleri ve SQLite için her çalıştırmada boş bir ortam açılır.</p>
+            <div class="desk">
+                <div class="tools">
+                    <select id="files" aria-label="Etkin dosya"></select>
+                    <button id="add-file">+ Dosya</button>
+                    <button id="download">İndir ↓</button>
+                    <button id="reset">Sıfırla</button>
+                </div>
+                <div class="surface">
+                    <pre id="paint" aria-hidden="true"></pre>
+                    <textarea id="source" aria-label="Retak kodu" autocomplete="off" spellcheck="false" autocapitalize="off" wrap="off"></textarea>
+                </div>
+                <div id="suggestions"></div>
+                <div class="tools">
+                    <button id="run-code" class="primary">▶ Çalıştır</button>
+                    <button id="stop-code" disabled>Durdur</button>
+                    <label>Giriş <select id="entry"></select></label>
+                    <input id="args" aria-label="Argümanlar" placeholder="Argümanlar">
+                </div>
+                <pre id="console" role="status">Çalıştırmaya hazır.</pre>
+                <iframe hidden sandbox="" title="Statik önizleme" id="preview"></iframe>
+            </div>
+            <p id="saved">İlk çalıştırmada WebAssembly paketi yüklenir. Masaüstü uygulamalarını bilgisayarında çalıştır.</p>
+        </section>
+    }
 }
 
 def kurulum() {
-    w.html("""<article id="kurulum"><span class="tag">LINUX · x86-64</span><h1>Retak kurulumu</h1>
+    web.html("""<article id="kurulum"><span class="tag">LINUX · x86-64</span><h1>Retak kurulumu</h1>
 <p>Git, Make, Python 3.11 veya üstü, GCC ya da Clang ve C geliştirme dosyalarını hazırla. Komutları terminalde sırayla çalıştır.</p>
 <h3>1. Kaynağı indir ve dene</h3>""")
     kod("Terminal", """git clone https://github.com/RetakJunior/Retak.git
 cd Retak
 ./retak --version""")
-    w.html('<p>Bu klasörde ./retak ile program çalıştırabilirsin. Her dizinden retak komutunu kullanmak için kuruluma devam et.</p><h3>2. Paketi oluştur ve kur</h3>')
+    web.html('<p>Bu klasörde ./retak ile program çalıştırabilirsin. Her dizinden retak komutunu kullanmak için kuruluma devam et.</p><h3>2. Paketi oluştur ve kur</h3>')
     kod("Terminal", """make package
-python3 -m zipfile -e dist/Retak-0.5.0-linux.zip build/kurulum
-python3 build/kurulum/Retak-0.5.0-linux/install.py
+python3 -m zipfile -e dist/Retak-0.6.0-linux.zip build/kurulum
+python3 build/kurulum/Retak-0.6.0-linux/install.py
 retak --version""")
-    w.html("""<p>VS Code kullanıyorsan kurulum komutunun sonuna <code>--vscode</code> ekle. Komut bulunamazsa <code>~/.local/bin</code> dizinini PATH’e ekleyip yeni bir terminal aç.</p>
+    web.html("""<p>VS Code kullanıyorsan kurulum komutunun sonuna <code>--vscode</code> ekle. Komut bulunamazsa <code>~/.local/bin</code> dizinini PATH’e ekleyip yeni bir terminal aç.</p>
 <h3>3. İlk dosyanı çalıştır</h3><p>Boş bir klasörde dene.rtk oluştur. İlk dersin kodunu bu dosyaya kaydet. Terminali aynı klasörde açıp <code>retak dene.rtk</code> çalıştır.</p>
-<a class="btn primary" href="#ders-01">İlk derse git →</a></article>""")
+<a class="btn primary" href="#konu-01">İlk derse git →</a></article>""")
 }
 
 def main() {
     liste = tümü()
     üst()
     giriş(liste)
-    w.html("""<div class="reader"><aside><a class="back" href="#dersler">← Tüm dersler</a><div class="steps">""")
+    editor()
+    web.html("""<div class="reader"><aside><a class="back" href="#dersler">← Tüm dersler</a><div class="steps">""")
     for (d in liste) {
-        w.html('<a href="#ders-')
-        w.text(d.no)
-        w.html('"><span>')
-        w.text(d.no)
-        w.html('</span>')
-        w.text(d.başlık)
-        w.html('</a>')
+        web.html('<a href="#konu-')
+        web.text(d.no)
+        web.html('"><span>')
+        web.text(d.no)
+        web.html('</span>')
+        web.text(d.başlık)
+        web.html('</a>')
     }
-    w.html('</div></aside><div class="content">')
+    web.html('</div></aside><div class="content">')
     kurulum()
     for (d in liste) {
         sayfa(d)
     }
-    w.html("""<div class="paging"><a id="prev" href="#dersler">← Dersler</a><a class="btn primary" id="next" href="#dersler">Sonraki ders →</a></div></div></div>
-</main><footer class="wrap"><span>Retak 0.5.0 · Deneysel</span><a href="https://github.com/RetakJunior/Retak/tree/main/learn">Bu site Retak ile yazıldı ↗</a></footer>
+    web.html("""<div class="paging"><a id="prev" href="#dersler">← Dersler</a><a class="btn primary" id="next" href="#dersler">Sonraki ders →</a></div></div></div>
+</main><footer class="wrap"><span>Retak 0.6.0 · Deneysel</span><a href="https://github.com/RetakJunior/Retak/tree/main/learn">Bu site Retak ile yazıldı ↗</a></footer>
 </body></html>""")
 }

@@ -1,0 +1,22 @@
+import retak.web as web
+
+yas = 20
+web.open {
+    <!doctype html>
+    <html lang="tr">
+    <meta charset="utf-8">
+    <title>Retak mağazası</title>
+    ?isim = "Ada"
+    <h1>Merhaba ?isim</h1>
+    if (yas >= 18) {
+        <p>Giriş başarılı!</p>
+    } else {
+        <p>Yaşınız yetersiz.</p>
+    }
+    <ul>
+        for (i = 1, i++, i =< 5) {
+            <li>Ürün ?i</li>
+        }
+    </ul>
+    </html>
+}

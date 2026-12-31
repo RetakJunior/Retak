@@ -1,4 +1,4 @@
-# Retak 0.5 dil kılavuzu
+# Retak 0.6 dil kılavuzu
 
 Kaynak dosyası UTF-8 biçimindedir. Bloklar `{` ile açılır ve `}` ile kapanır. Yorumlar `#` ile başlar. İsimlerde Türkçe karakterler kullanılabilir.
 

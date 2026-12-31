@@ -1,0 +1,5 @@
+Retak Öğren 0.6
+Dersleri okumak için index.html dosyasını aç.
+Playground için bu klasörde bir terminal açıp aşağıdaki komutu çalıştır.
+python3 -m http.server 8000 --bind 127.0.0.1
+Tarayıcıda http://127.0.0.1:8000/ adresini aç. Durdurmak için Ctrl+C kullan.

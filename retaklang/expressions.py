@@ -303,6 +303,27 @@ class Expressions(Emitter):
                 first = node.args[0]
                 if not isinstance(first, ast.Constant) or not isinstance(first.value, str):
                     fail(first, f"{module}.{operation} için ilk argüman metin sabiti olmalı")
+            if module == "web" and operation == "show":
+                val = self.expr(node.args[0])
+                if val.type == "str":
+                    self.emit(f"rk_web_text({val.code}, RK_AT({node.lineno}));")
+                elif val.type in NUMBERS or val.type == "bool":
+                    if val.type == "bool":
+                        fmt, arg = "%s", f'({val.code} ? "True" : "False")'
+                    elif val.type == "f64":
+                        fmt, arg = "%.17g", val.code
+                    elif val.type.startswith("u"):
+                        fmt, arg = "%llu", f"(unsigned long long){val.code}"
+                    else:
+                        fmt, arg = "%lld", f"(long long){val.code}"
+                    with self.block(""):
+                        self.emit(f"if (!rk_started) rk_web_status(200, RK_AT({node.lineno}));")
+                        self.emit("char digits[64];")
+                        self.emit(f'snprintf(digits, sizeof digits, "{fmt}", {arg});')
+                        self.emit(f"rk_web_write(digits, strlen(digits), RK_AT({node.lineno}));")
+                else:
+                    fail(node, "web.show için metin, sayı veya bool bekleniyor")
+                return Value("void", "")
             if module == "sqlite":
                 self.program.list_type("str")
             args = [self.expr(arg, t).code for arg, t in zip(node.args, params, strict=True)]
@@ -342,6 +363,8 @@ class Expressions(Emitter):
         if name == "len":
             value = self.expr(node.args[0])
             if value.type == "str":
+                if isinstance(node.args[0], ast.Constant):
+                    return literal(node, len(node.args[0].value), "i64")
                 return self.temp("i64", f"rk_len({value.code}.data)")
             if value.type in self.program.lists:
                 return self.temp("i64", f"(int64_t){value.code}->len")

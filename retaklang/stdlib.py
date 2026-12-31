@@ -13,6 +13,7 @@ SIGNATURES = {
         "status": ("void", "i64"),
         "html": ("void", "str"),
         "text": ("void", "str"),
+        "show": ("void", "str"),
     },
     "sqlite": {
         "execute": ("void", "str", "list[str]"),

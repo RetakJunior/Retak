@@ -13,6 +13,12 @@ static inline void {symbol}_drop({symbol} *v) {{
 
 
 def list_helpers(symbol, element, managed):
+    # Copy only initialized cells. Managed elements still need one retain each.
+    clone = (
+        f"for (size_t i = 0; i < v->len; ++i) {symbol}_append(out, v->items[i], site);"
+        if managed
+        else "if (v->len) memcpy(out->items, v->items, v->len * sizeof *v->items);\n    out->len = v->len;"
+    )
     keep = f"{element}_keep(item)" if managed else "item"
     clear = f"while (v->len) {element}_drop(&v->items[--v->len]);" if managed else "v->len = 0;"
     return f"""
@@ -58,7 +64,6 @@ static inline {element} {symbol}_pop({symbol} v, rk_site site) {{
 static inline {symbol} {symbol}_copy({symbol} v, rk_site site) {{
     {symbol} out = {symbol}_new(site);
     {symbol}_reserve(out, v->len, site);
-    for (size_t i = 0; i < v->len; ++i)
-        {symbol}_append(out, v->items[i], site);
+    {clone}
     return out;
 }}"""

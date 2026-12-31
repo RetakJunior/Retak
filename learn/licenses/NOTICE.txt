@@ -1,0 +1,5 @@
+Playground bundles unmodified Pyodide 0.27.7 (MPL 2.0).
+Source and build instructions: https://github.com/pyodide/pyodide/tree/0.27.7
+CPython 3.12.7: https://github.com/python/cpython/tree/v3.12.7
+SQLite: https://sqlite.org/copyright.html
+See MPL-2.0.txt and Python.txt in this directory.

@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import __version__, web
+from . import __version__, projects, web
 from .compiler import compile_source
 from .desktop import LIBRARIES, MARKER
 from .model import CompileError
@@ -20,6 +20,9 @@ def options(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("-V", "--version", action="version", version=f"Retak {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     web.configure(commands)
+    for name, help_text in (("init", "örnek proje oluştur"), ("test", "test dosyalarını çalıştır")):
+        cmd = commands.add_parser(name, help=help_text)
+        cmd.add_argument("root", type=Path, nargs="?", default=Path("."))
     for name, help_text in (
         ("run", "derle ve çalıştır"),
         ("build", "yerel çalıştırılabilir dosya oluştur"),
@@ -67,6 +70,10 @@ def native(code: str, output: Path, level: str):
 
 
 def execute(opts: argparse.Namespace) -> int:
+    if opts.command == "init":
+        return projects.init(opts.root)
+    if opts.command == "test":
+        return projects.tests(opts.root, native)
     path = opts.source
     if opts.command == "web":
         return web.execute(opts, native)

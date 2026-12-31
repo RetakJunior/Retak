@@ -2,7 +2,7 @@
 
 ## Hazır uygulamaları açma
 
-`Retak-0.4.0-masaustu-linux-x86_64.tar.gz` arşivini çıkarın. Açılan klasördeki `liste` veya `yilan` dosyasını çalıştırın. Terminalde aynı klasörden `./liste` ve `./yilan` komutlarını kullanabilirsiniz. Çalıştırılabilir dosyalar Python veya Retak kurulumuna ihtiyaç duymaz. Kaynaklar da arşivde yer alır.
+`Retak-0.6.0-masaustu-linux-x86_64.tar.gz` arşivini çıkarın. Açılan klasördeki `liste` veya `yilan` dosyasını çalıştırın. Terminalde aynı klasörden `./liste` ve `./yilan` komutlarını kullanabilirsiniz. Çalıştırılabilir dosyalar Python veya Retak kurulumuna ihtiyaç duymaz. Kaynaklar da arşivde yer alır.
 
 - **Bugün** uygulamasında bir görev yazıp **Ekle** düğmesine veya Enter tuşuna basın. Tamamladığınız satıra tıklayın. Durumu geri almak için tekrar tıklayın. **Bitenleri temizle** tamamlananları kaldırır. En fazla beş görev ve görev başına 27 karakter desteklenir. Liste pencere kapanınca silinir.
 - **Filiz** oyununda boşluk tuşuyla başlayın. Ok tuşları veya WASD ile yön değiştirin. Kırmızı meyveleri topladıkça yılan büyür ve hızlanır. Duvara veya gövdeye çarpmadan alanı doldurun. Boşluk tuşu oyunu duraklatır ve sürdürür. R yeni tur başlatır. En yüksek puan aynı oturumda korunur.

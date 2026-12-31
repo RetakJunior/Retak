@@ -1,4 +1,5 @@
 {
+  "HTML bloğu": {"prefix":"webopen","body":["web.open {","    <h1>${1:Merhaba}</h1>","    $0","}"]},
   "Web sayfası": {
     "prefix": "web",
     "body": [

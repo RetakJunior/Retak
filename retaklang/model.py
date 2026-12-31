@@ -21,6 +21,10 @@ class CompileError(Exception):
         raw = lines[self.line - 1] if 0 < self.line <= len(lines) else ""
         prefix = raw.encode()[: self.column].decode(errors="ignore")
         heading = f"{filename}:{self.line}:{len(prefix) + 1}: hata: {self}"
+        if "tip uyuşmazlığı" in str(self):
+            heading += "\n  İpucu: İlk atamanın tipine bakın veya açık dönüşüm kullanın."
+        elif "tanımsız" in str(self):
+            heading += "\n  İpucu: Adın yazımını ve tanımlandığı bloğu kontrol edin."
         if not raw:
             return heading
         return f"{heading}\n  {raw.expandtabs()}\n  {' ' * len(prefix.expandtabs())}^"

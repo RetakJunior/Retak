@@ -77,6 +77,7 @@ def main():
             ROOT / "docs/DIL.md",
             ROOT / "docs/MASAUSTU.md",
             ROOT / "docs/WEB.md",
+            ROOT / "docs/RETAK06.md",
             ROOT / "benchmarks/README.md",
             *sorted((ROOT / "examples").rglob("*.rtk")),
             *sorted((ROOT / "examples/web").glob("*.rtks")),

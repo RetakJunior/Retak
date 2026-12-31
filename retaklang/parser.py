@@ -6,6 +6,7 @@ import tokenize
 from bisect import bisect_right
 
 from .model import CompileError, fail
+from .templates import expand
 
 HEADERS = {
     "if": "if (i = 10) { ... }",
@@ -274,4 +275,6 @@ class Parser:
 
 
 def parse(source: str, filename: str) -> ast.Module:
-    return ast.Module(body=Parser(source, filename).statements(), type_ignores=[])
+    parser = Parser(expand(source, filename), filename)
+    parser.origin = filename, source
+    return ast.Module(body=parser.statements(), type_ignores=[])

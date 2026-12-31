@@ -166,3 +166,57 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:20px; font:16px/1.65
     .btn svg { display:none; }
     .buttons { flex-wrap:wrap; }
 }
+
+[hidden], .studio:not(:target), main:has(#editor:target) .home {display:none!important}
+#meter {width:146px;height:10px;background:$edge;border-radius:6px;overflow:hidden}
+#meter i {width:0;height:100%;background:$accent;transition:width .18s}
+#chapters {display:flex;align-items:center;gap:16px;margin-top:18px;color:$muted;font-size:14px}
+select, input {font:inherit;color:inherit}
+#chapters select {border:1px solid $line;border-radius:8px;background:$paper;color:$ink;padding:9px;font-weight:bold;max-width:65%}
+.steps {max-height:78vh;overflow:auto;position:relative;scrollbar-width:thin}
+.steps .locked {color:$muted}
+.locked .status {border:2px solid $muted;width:14px;height:12px;border-radius:3px;position:relative;margin-right:4px}
+.locked .status:before {content:"";width:6px;height:6px;border-radius:5px 5px 0 0;border:2px solid $muted;position:absolute;bottom:9px}
+.notice:not(:empty) {position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:2;background:$ink;color:$paper;padding:14px 20px;border-radius:12px;max-width:90%;width:max-content}
+details {margin-top:20px}
+summary {cursor:pointer;font-weight:bold;color:$hot}
+.open-editor {background:$tint;color:$hot}
+.quiz fieldset {border:0;border-top:1px solid $edge;padding:14px 0;margin:15px 0;min-width:0}
+.quiz legend {font-weight:bold;padding:0 8px 0 0;overflow-wrap:anywhere;max-width:100%}
+.quiz label {display:flex;gap:10px;align-items:center;border:1px solid $edge;border-radius:9px;margin-bottom:6px;padding:10px;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere}
+.quiz label:has(:checked) {background:$tint;border-color:$hot}
+.quiz input {accent-color:$hot}
+.quiz fieldset p {font-size:15px;white-space:pre-wrap}
+.quiz button.primary {text-align:center;border-color:#e9581b;background:#ff702e;color:#241906}
+.quiz [role=status] {text-align:center}
+.prize {width:74px;margin:24px auto 0}
+.win,.level {background:radial-gradient(circle,#ff9739 2px,transparent 3px) 5% 45% / 23px 23px repeat-x;padding:5px 0}
+.level .prize {width:98px}
+@keyframes enter {from {opacity:0;transform:translateY(6px)} to {opacity:1;transform:none}}
+@keyframes hop {50% {transform:translateY(-14px) rotate(-7deg)}}
+@media(prefers-reduced-motion:no-preference){
+    article:target,.studio:target,.home {animation:enter .18s ease-out}
+    .prize {animation:hop .4s ease-out 2}
+    .level .prize {animation-iteration-count:3}
+    .btn {transition:background .16s, transform .16s}
+}
+@media(prefers-reduced-motion:reduce){* {transition:none!important;transform:none!important;animation:none!important}}
+.studio {margin:38px auto;max-width:920px;scroll-margin-top:120px}
+.studio p {color:$muted;margin:16px 0}
+.desk {background:#202530;border-radius:15px;color:#fff;overflow:hidden}
+.tools {display:flex;align-items:center;flex-wrap:wrap;padding:12px 16px;gap:10px;font-size:14px}
+.tools button,.tools select,.tools input,#suggestions button {border:1px solid #57616e;border-radius:7px;padding:7px 10px;background:#313947;color:white;max-width:100%}
+.tools button:hover,#suggestions button:hover {border-color:#ff8e49}
+.tools button.primary {background:#ff7636;color:#1a1510}
+.tools button:disabled {opacity:.55;cursor:default}
+.surface {position:relative;height:clamp(250px,38vh,460px);background:#171b24}
+#paint,#source {position:absolute;inset:0;resize:none;margin:0;width:100%;height:100%;border:none;padding:18px;font:16px/1.6 monospace;white-space:pre;overflow:auto;tab-size:4;letter-spacing:0;font-variant-ligatures:none}
+#source {color:transparent;background:transparent;caret-color:white;outline-offset:-3px}
+#source::selection {background:#4387d663}
+#paint {pointer-events:none}
+.keyword {color:#ffc38a}.number {color:#b59fff}.string {color:#9bf2c9}.comment {color:#a7b4ce}
+#suggestions:not(:empty){padding:6px 14px}
+#console {background:#111520;color:#a6f9c7;max-height:300px;overflow:auto}
+#preview {background:#fff;width:100%;height:250px;border:none}
+@media(max-width:940px){.bar, nav{gap:14px}.actions{gap:6px}}
+@media(max-width:640px){#meter{width:110px}.studio .back{font-size:13px}.quiz fieldset{font-size:15px}.tools{gap:6px;padding:9px}#chapters{font-size:13px;gap:8px}}

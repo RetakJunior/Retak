@@ -27,7 +27,7 @@ async function launch(command, resource) {
             }
         }
     }
-    const args = preview ? ["web", "dev", file, "--open"] : [command, file];
+    const args = command === "test" ? ["test", vscode.workspace.getWorkspaceFolder(doc.uri)?.uri.fsPath || path.dirname(file)] : preview ? ["web", "dev", file, "--open"] : [command, file];
     const installed = path.join(os.homedir(), ".local", "bin", "retak");
     const exe = fs.existsSync(installed) ? installed : "retak";
     // ProcessExecution passes each argument separately, including paths with spaces.
@@ -41,7 +41,7 @@ async function launch(command, resource) {
 }
 
 exports.activate = context => {
-    for (const action of ["run", "check", "preview"]) {
+    for (const action of ["run", "check", "preview", "test"]) {
         context.subscriptions.push(vscode.commands.registerCommand(
             "retak." + action, uri => launch(action, uri)
         ));

@@ -2,7 +2,7 @@
   "name": "retak",
   "displayName": "Retak",
   "description": "Retak dosyalarını renklendirin, denetleyin ve çalıştırın.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publisher": "RetakJunior",
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages"],
@@ -31,6 +31,7 @@
       "language": "retak-browser", "scopeName": "source.retak-browser", "path": "./retak-browser.tmLanguage.json"
     }],
     "commands": [
+      {"command": "retak.test", "category": "Retak", "title": "Proje testlerini çalıştır"},
       {"command": "retak.preview", "category": "Retak", "title": "Web önizlemesini aç", "icon": "$(globe)"},
       {"command": "retak.run", "category": "Retak", "title": "Dosyayı çalıştır", "icon": "$(play)"},
       {"command": "retak.check", "category": "Retak", "title": "Dosyayı denetle", "icon": "$(check)"}

@@ -30,6 +30,7 @@ def main():
                 if file.suffix in (".rtk", ".rtks", ".rtkjs"):
                     bundle.add(file, f"{name}/src/{file.name}")
             bundle.add(ROOT / "docs/WEB.md", f"{name}/README.md")
+            bundle.add(ROOT / "docs/RETAK06.md", f"{name}/RETAK06.md")
         (root / target.name).replace(target)
     print(target)
 
