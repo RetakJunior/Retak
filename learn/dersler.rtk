@@ -1,0 +1,170 @@
+# Kod, çıktı ve soru aynı kayıtta tutulur. Doğru yanıtın sırası sıfırdan başlar.
+class Ders {
+    no: str
+    başlık: str
+    özet: str
+    süre: str
+    anlatım: str
+    kod: str
+    çıktı: str
+    dene: str
+    soru: str
+    seçenek: str[3]
+    doğru: int
+    neden: str
+}
+
+def tümü() -> list[Ders] {
+    return [
+        Ders("01", "Merhaba, Retak!", "İlk programını yaz ve terminalde çalıştır.", "3 dk",
+            "Dosya adı olarak dene.rtk kullan. Aşağıdaki kodu içine kaydet ve aynı klasörde terminali aç. print, parantez içindeki değeri ekrana yazar. Çift tırnaklar metnin sınırlarını gösterir. # ile başlayan yorumları derleyici atlar.",
+            """# İlk programım
+print("Merhaba, dünya!")
+print(2 + 3)""",
+            "Merhaba, dünya!\n5",
+            "Selamı kendi adınla değiştir. Sonra toplama işlemini tırnak içine alıp çıktıları karşılaştır.",
+            "print(\"2 + 3\") ekrana ne yazar?", ["5", "2 + 3", "\"2 + 3\""], 1,
+            "Tırnak içindeki 2 + 3 bir metindir. Tırnaklar kaldırılırsa Retak toplamı hesaplar."),
+        Ders("02", "Değişkenler ve tipler", "Değerleri sakla ve tiplerini tanı.", "5 dk",
+            "Bir değere isim vermek için = kullan. İlk atama değişkenin tipini belirler. İstersen adı takip eden iki noktadan sonra tipi yazabilirsin. str metin, int tam sayı, bool ise True veya False değerini tutar.",
+            """oyuncu = "Ada"
+puan: int = 8
+aktif: bool = True
+if (aktif) {
+    puan += 2
+}
+print(oyuncu, puan)""",
+            "Ada 10",
+            "aktif değerini False yapıp programı tekrar çalıştır. Sonra puan değişkenine bir metin atamayı dene ve retak check dene.rtk ile hatanın yerini bul.",
+            "Hangi atama puan değişkeninin tipini korur?", ["puan = 15", "puan = \"15\"", "puan = True"], 0,
+            "puan bir tam sayı. 15 tam sayı, tırnak içindeki 15 metin, True ise doğruluk değeridir."),
+        Ders("03", "Koşullar", "if ve else ile farklı durumları yönet.", "5 dk",
+            "Bir koşul doğruysa if bloğu çalışır. Yanlışsa Retak sıradaki else if koşulunu dener. Hiçbiri sağlanmazsa else çalışır. Atama satırındaki = değer verir, if parantezi içindeki = ise eşitliği sınar.",
+            """can = 2
+if (can = 0) {
+    print("Oyun bitti")
+} else if (can =< 2) {
+    print("Dikkat")
+} else {
+    print("Devam")
+}""",
+            "Dikkat",
+            "can değerini sırasıyla 0, 1 ve 3 yap. Her çalıştırmadan önce hangi satırın yazılacağını tahmin et.",
+            "can = 0 olursa ne yazılır?", ["Dikkat", "Devam", "Oyun bitti"], 2,
+            "İlk koşul doğru olduğu için o blok çalışır. Kalan koşullara geçilmez."),
+        Ders("04", "Döngüler", "for ve while ile tekrarlanan işleri kısalt.", "7 dk",
+            "Sayaçlı for başlığına başlangıç, adım ve koşul yazılır. Retak önce koşulu sınar, her turun sonunda adımı uygular. =< üst sınırı da kapsar. Tur sayısı belli değilse while ile koşul doğru kaldığı sürece çalışabilirsin.",
+            """toplam = 0
+for (i = 1, i++, i =< 4) {
+    toplam += i
+}
+while (toplam > 0) {
+    print(toplam)
+    toplam -= 5
+}""",
+            "10\n5",
+            "while bloğundan önce print(toplam) ekle. Sonra for başlığında i++ yerine i += 2 yaz ve toplamı yeniden hesapla.",
+            "for (i = 1, i++, i < 4) kaç tur çalışır?", ["4", "3", "5"], 1,
+            "Sayaç 1, 2 ve 3 değerlerini alır. 4 < 4 yanlış olduğu için dördüncü tur başlamaz."),
+        Ders("05", "Fonksiyonlar", "Bir hesabı isimlendir ve tekrar kullan.", "6 dk",
+            "def ile fonksiyon tanımlarsın. Parantez içinde her parametrenin adına ve tipine yer ver. Okun sağındaki tip fonksiyonun üreteceği değeri belirtir. return sonucu çağrıya geri taşır.",
+            """def alan(en: int, boy: int) -> int {
+    return en * boy
+}
+
+print(alan(3, 4))
+print(alan(5, 2))""",
+            "12\n10",
+            "Aynı iki parametreyle çevreyi hesaplayan bir fonksiyon yaz. Formül 2 * (en + boy). 3 ve 4 için 14 bulmalısın.",
+            "alan(2, 6) hangi değeri döndürür?", ["12", "8", "16"], 0,
+            "Çağrıda en 2, boy 6 olur. Gövdedeki çarpma işlemi 12 verir."),
+        Ders("06", "Diziler ve listeler", "Eleman ekle, çıkar ve sırayla işle.", "7 dk",
+            "Sabit dizide eleman sayısı değişmez. list[int] ile büyüyebilen bir tam sayı listesi oluşturabilirsin. İndisler 0 ile başlar. append sona ekler, pop son elemanı çıkarıp sana verir. len kalan elemanları sayar.",
+            """puanlar: list[int] = [7, 9]
+puanlar.append(12)
+print(puanlar[0])
+son = puanlar.pop()
+print(son, len(puanlar))""",
+            "7\n12 2",
+            "Listeye 12’den sonra 15 ekle. pop işleminden sonra for (puan in puanlar) ile kalan değerleri yazdır.",
+            "Örnekte pop işleminden sonra puanlar[1] kaçtır?", ["7", "12", "9"], 2,
+            "Son eleman 12 çıkarıldı. 0 numaralı yerde 7, 1 numaralı yerde 9 kaldı."),
+        Ders("07", "Kayıtlar", "Birbiriyle ilişkili değerleri bir arada tut.", "5 dk",
+            "class ile alanları olan bir kayıt tipi tanımlayabilirsin. Bir kayıt oluştururken değerleri alanların tanımlandığı sırayla ver. Nokta işaretiyle tek bir alana ulaşabilirsin. Atama yaptığında kayıt kopyalanır.",
+            """class Nokta {
+    x: int
+    y: int
+}
+
+ilk = Nokta(2, 4)
+son = ilk
+son.x += 3
+print(ilk.x, son.x, son.y)""",
+            "2 5 4",
+            "son.y değerini 10 yap. Hem ilk.y hem de son.y değerlerini yazdır.",
+            "son.x değiştikten sonra ilk.x kaç olur?", ["5", "2", "4"], 1,
+            "son, ilk kaydının bir kopyasıdır. Kopyanın x alanını güncellemek ilk kaydı etkilemez."),
+        Ders("08", "Modüller", "Kodunu dosyalara ayır ve içe aktar.", "6 dk",
+            "Aşağıdaki ilk dosyayı hesap.rtk, ikinciyi dene.rtk adıyla aynı klasöre kaydet. import hesap as h satırı modüle kısa bir ad verir. Modülde tanımladığın fonksiyonu h.iki_katı adıyla çağırırsın. Başlangıç komutlarını dene.rtk içinde tut.",
+            """import hesap as h
+print(h.iki_katı(6))""",
+            "12",
+            "hesap.rtk içine üç_katı fonksiyonunu ekle. Ana dosyadan h.üç_katı(6) çağrısının sonucunu yazdır.",
+            "Sadece iki_katı fonksiyonunu doğrudan almak için hangisini yazarsın?", ["from hesap import iki_katı", "import iki_katı", "import hesap.rtk"], 0,
+            "from ile modülü, import ile o modülden alacağın ismi seçersin. Artık iki_katı(6) yazabilirsin."),
+        Ders("09", "Dosya işlemleri", "Metin dosyasına yaz ve içeriğini oku.", "6 dk",
+            "Yazma denemelerini boş bir klasörde yap. write_text dosyayı oluşturur veya içeriğini değiştirir. append_text sona ekleme yapar. Bu örnek aynı adlı bir dosya varsa ona dokunmaz. read_text tüm dosyayı UTF-8 metin olarak okur.",
+            """yol = "retak-notum.txt"
+if (not file_exists(yol)) {
+    write_text(yol, "Bugün")
+    append_text(yol, " Retak öğrendim.")
+}
+print(read_text(yol))""",
+            "Bugün Retak öğrendim.",
+            "Programı ikinci kez çalıştır. Cümlenin neden iki kez yazılmadığını düşün. Yeni bir dosya adı seçip cümleyi değiştir.",
+            "Hangi çağrı var olan metnin sonuna ekleme yapar?", ["read_text", "write_text", "append_text"], 2,
+            "append_text mevcut metni korur ve yeni metni sonuna ekler. Satır sonunu kendin yazmalısın."),
+        Ders("10", "Hata denetimi", "Taşmaları tanı ve doğru sayı tipini seç.", "5 dk",
+            "u8, 0 ile 255 arasındaki tam sayıları tutar. Daha büyük bir sonuç bekliyorsan toplamadan önce her iki değeri de u16 tipine dönüştür. assert beklediğin koşulu denetler ve yanlışsa programı durdurur.",
+            """a: u8 = 200
+b: u8 = 100
+sonuç = u16(a) + u16(b)
+assert sonuç == 300
+print(sonuç)""",
+            "300",
+            "Son satırın yerine print(a + b) yaz. Hatanın hangi satırda çıktığına bak. Ardından dönüşümleri geri ekle.",
+            "u8 ile gösterilebilen en büyük değer hangisi?", ["255", "256", "300"], 0,
+            "Sekiz bit 256 farklı değer sunar. Sıfır da sayıldığı için son değer 255 olur."),
+        Ders("11", "SQLite veritabanı", "Bir tablo oluştur ve ilk sorgunu çalıştır.", "8 dk",
+            "Linux’ta libsqlite3.so.0 kurulu olmalı. Boş bir klasörde çalıştırdığında retak.sqlite3 oluşur. execute tablo oluşturur ve kayıt ekler. Sorgudaki soru işareti yerine değer ayrı bir listeden bağlanır. query tek sütunluk sonuçları metin listesi olarak verir.",
+            """import retak.sqlite as db
+
+db.execute("CREATE TABLE IF NOT EXISTS ders(ad TEXT PRIMARY KEY)", [])
+db.execute("INSERT OR IGNORE INTO ders VALUES (?)", ["Ada"])
+adlar = db.query("SELECT ad FROM ders WHERE ad = ?", ["Ada"])
+print(adlar[0])""",
+            "Ada",
+            "Ada yerine kendi adını hem ekleme hem de sorgu parametresinde kullan. Aynı programı iki kez çalıştır ve kayıt sayısını SELECT COUNT(*) FROM ders ile sorgula.",
+            "Sorgudaki ? için değer nereden gelir?", ["Tablo adından", "İkinci argümandaki listeden", "Dosya adından"], 1,
+            "SQL metni sabit kalır. Ayrı listedeki ilk değer ilk soru işaretine bağlanır."),
+        Ders("12", "İlk web sayfan", "Retak ile bir sayfa üret ve tarayıcıda aç.", "8 dk",
+            "Bu sitenin sayfalarını da retak.web üretiyor. web.html sabit etiketleri yazar. web.text kullanıcıdan gelen metindeki özel karakterleri güvenli biçimde gösterir. Aşağıdaki örneği çalıştırdıktan sonra adresin sonuna ?ad=Ada ekle.",
+            """import retak.web as web
+
+web.html("<!doctype html><meta charset=utf-8>")
+web.html("<h1>Merhaba ")
+web.text(web.query("ad"))
+web.html("!</h1>")""",
+            "Merhaba Ada!",
+            "Aynı klasörde dene.rtks oluştur ve h1 { color: tomato } yaz. Dosyayı kaydet. Rengin görünmesi için dene.rtk içinde başlıktan önce web.html(\"<link rel=stylesheet href=index.css>\") ekle.",
+            "Ziyaretçinin adını başlık içinde hangi çağrıyla gösterirsin?", ["web.status", "web.html", "web.text"], 2,
+            "web.text özel HTML karakterlerini metin olarak gösterir. web.html sabit etiketler içindir.")
+    ]
+}
+
+
+def hesap_modülü() -> str {
+    return """def iki_katı(n: int) -> int {
+    return n * 2
+}"""
+}

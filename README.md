@@ -4,6 +4,8 @@ Retak, statik tiplerle çalışan ve yerel makine koduna derlenen bir programlam
 
 **0.5.0 · Deneysel** · Linux x86-64 · GCC ve Clang
 
+[Retak öğren](https://retakjunior.github.io/Retak/) · 12 Türkçe ders, kod örnekleri ve mini alıştırmalar · [Site kaynakları](learn/)
+
 ```retak
 def kareler(n: int) -> list[int] {
     sonuç: list[int] = []

@@ -31,3 +31,8 @@ web:
 
 test-web:
 	$(PYTHON) tests/web_smoke.py
+
+.PHONY: learn
+learn:
+	$(PYTHON) retak web build learn/index.rtk -o build/learn
+	cat learn/browser.js >> build/learn/index.js

@@ -1,0 +1,15 @@
+on("tema", "click") {
+    if (theme() = "default") {
+        set_theme("gece")
+    } else {
+        set_theme("default")
+    }
+}
+
+on("menu", "click") {
+    toggle("nav", "open")
+}
+
+on("nav", "click") {
+    remove("nav", "open")
+}

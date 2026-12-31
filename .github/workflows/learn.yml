@@ -1,0 +1,55 @@
+name: Retak Learn
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'learn/**'
+      - 'retaklang/**'
+      - 'retak'
+      - 'tests/learn_smoke.py'
+      - 'Makefile'
+      - '.github/workflows/learn.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retak-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: make learn
+      - name: Check the course and run every Retak example
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium --only-shell
+          python tests/learn_smoke.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/learn
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish Retak Learn
+        id: deployment
+        uses: actions/deploy-pages@v4
