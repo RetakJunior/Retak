@@ -1,8 +1,14 @@
 {
   "name": "retak",
   "displayName": "Retak",
-  "description": "Retak dosyalarını renklendirin, denetleyin ve çalıştırın.",
-  "version": "0.6.0",
+  "description": "Write, check and run Retak programs. Preview web pages with Retak styles and browser scripts.",
+  "version": "0.6.1",
+  "icon": "icons/logo.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RetakJunior/Retak.git",
+    "directory": "vscode"
+  },
   "publisher": "RetakJunior",
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages"],
@@ -14,12 +20,15 @@
   "contributes": {
     "languages": [{
       "id": "retak", "aliases": ["Retak", "retak"], "extensions": [".rtk"],
+      "icon": { "light": "./icons/retak.svg", "dark": "./icons/retak.svg" },
       "configuration": "./language.json"
     }, {
       "id": "retak-style", "aliases": ["Retak Stil"], "extensions": [".rtks"],
+      "icon": { "light": "./icons/retak-style.svg", "dark": "./icons/retak-style.svg" },
       "configuration": "./style-language.json"
     }, {
       "id": "retak-browser", "aliases": ["Retak Tarayıcı"], "extensions": [".rtkjs"],
+      "icon": { "light": "./icons/retak-browser.svg", "dark": "./icons/retak-browser.svg" },
       "configuration": "./language.json"
     }],
     "snippets": [{"language": "retak", "path": "./snippets.json"}],

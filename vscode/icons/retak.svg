@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="#262338">
+  <title>Retak</title>
+  <path d="M1 1h2v1h2v1h6V2h2V1h2v8h1v3h-2v1h-2v1H4v-1H2v-1H0V9h1z"/>
+  <path fill="#ff7029" d="M2 2h1v1h2v1h6V3h2V2h1v7h1v2H1V9h1z"/>
+  <path fill="#ac422e" d="M3 4h1v1h1v1H4v1H3zm10 0h-1v1h-1v1h1v1h1z"/>
+  <path fill="#ffad50" d="M5 4h6v1H5zM2 8h1v1H2zm11 0h1v1h-1z"/>
+  <path fill="#fff4d7" d="M1 9h4v1h2V9h2v1h2V9h4v2h-2v1h-2v1H5v-1H3v-1H1z"/>
+  <path d="M5 7h1v2H5zm5 0h1v2h-1zM7 10h2v1H7z"/>
+</svg>

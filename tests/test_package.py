@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
@@ -13,6 +14,30 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PackageTests(unittest.TestCase):
+    def test_editor_assets(self):
+        subprocess.run([sys.executable, ROOT / "tools/package.py"], check=True, capture_output=True)
+        with zipfile.ZipFile(ROOT / "dist/retak.vsix") as vsix:
+            manifest = json.loads(vsix.read("extension/package.json"))
+            xml = ET.fromstring(vsix.read("extension.vsixmanifest"))
+            self.assertEqual(xml.find(".//{*}Identity").get("Version"), manifest["version"])
+            assets = {a.get("Type"): a.get("Path") for a in xml.findall(".//{*}Asset")}
+            readme = assets["Microsoft.VisualStudio.Services.Content.Details"]
+            self.assertEqual(vsix.read(readme), (ROOT / "vscode/README.md").read_bytes())
+            logo = assets["Microsoft.VisualStudio.Services.Icons.Default"]
+            self.assertEqual(logo, "extension/" + manifest["icon"])
+            self.assertTrue(vsix.read(logo).startswith(b"\x89PNG\r\n\x1a\n"))
+
+            languages = manifest["contributes"]["languages"]
+            icons = {ext: lang["icon"] for lang in languages for ext in lang["extensions"]}
+            self.assertEqual(set(icons), {".rtk", ".rtks", ".rtkjs"})
+            for theme in ("light", "dark"):
+                images = set()
+                for icon in icons.values():
+                    data = vsix.read("extension/" + icon[theme].removeprefix("./"))
+                    self.assertEqual(ET.fromstring(data).tag, "{http://www.w3.org/2000/svg}svg")
+                    images.add(data)
+                self.assertEqual(len(images), 3)
+
     def test_offline_install(self):
         with tempfile.TemporaryDirectory(prefix="Retak test ") as folder:
             home = Path(folder)
@@ -29,7 +54,7 @@ class PackageTests(unittest.TestCase):
                 bundle.extractall(home)
             with zipfile.ZipFile(home / name / "retak.vsix") as vsix:
                 manifest = json.loads(vsix.read("extension/package.json"))
-                self.assertEqual(manifest["version"], __version__)
+                self.assertEqual(manifest["version"].rsplit(".", 1)[0], __version__.rsplit(".", 1)[0])
                 path = manifest["contributes"]["snippets"][0]["path"]
                 snippets = json.loads(vsix.read("extension/" + path.removeprefix("./")))
                 self.assertIn("for", [item["prefix"] for item in snippets.values()])

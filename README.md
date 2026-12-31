@@ -65,6 +65,8 @@ Kurucu önce küçük bir programı derleyip çalıştırır. Ardından tek dosy
 
 ### VS Code
 
+[İngilizce uzantı rehberi](vscode/README.md) · Dosya simgeleri, komutlar ve üç dosyalı web örneği
+
 1. `--vscode` seçeneği `code` komutuyla yerel uzantıyı kurar. Ayrıca **Extensions → Install from VSIX…** menüsünden `retak.vsix` dosyasını seçebilirsiniz.
 2. Güvendiğiniz bir klasörde `merhaba.rtk` açıp `print("Merhaba Retak!")` yazın.
 3. Sağ üstteki **▶** çalıştırır, **✓** tipleri ve sözdizimini denetler. Çıktı entegre terminalde görünür. Komut paletinde `Retak` araması da yapabilirsiniz.
