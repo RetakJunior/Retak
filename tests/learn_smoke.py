@@ -165,7 +165,12 @@ def main():
         page.click("#menu")
         page.click('nav a[href="forAI/index.html"]')
         expect(page.locator("h1")).to_have_text("Retak forAI")
-        expect(page.locator("main h2")).to_have_count(20)
+        headings = [
+            line[3:] for line in (ROOT / "learn/forAI/README.md").read_text().splitlines()
+            if line.startswith("## ")
+        ]
+        expect(page.locator("main h2")).to_have_count(len(headings))
+        expect(page.get_by_role("heading", name="Native games in Retak 0.7")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         markdown = (ROOT / "learn/forAI/README.md").read_bytes()
         for name in ("forAI/README.md", "llms-full.txt"):

@@ -73,10 +73,13 @@ class Loader:
         self.root = entry.parent
         self.loading = [entry]
         self.loaded = {}
+        self.game = False
         self.body = []
         self.collect(parse(source, filename), "")
 
     def load(self, module, node):
+        if module == "retak.game":
+            self.game = True
         if module in EXPORTS:
             return EXPORTS[module]
         path = self.root.joinpath(*module.split(".")).with_suffix(".rtk")

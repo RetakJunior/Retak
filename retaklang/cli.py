@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import __version__, projects, web
+from . import __version__, game, projects, web
 from .compiler import compile_source
 from .desktop import LIBRARIES, MARKER
 from .model import CompileError
@@ -20,6 +20,7 @@ def options(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("-V", "--version", action="version", version=f"Retak {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     web.configure(commands)
+    game.configure(commands)
     for name, help_text in (("init", "örnek proje oluştur"), ("test", "test dosyalarını çalıştır")):
         cmd = commands.add_parser(name, help=help_text)
         cmd.add_argument("root", type=Path, nargs="?", default=Path("."))
@@ -74,6 +75,8 @@ def execute(opts: argparse.Namespace) -> int:
         return projects.init(opts.root)
     if opts.command == "test":
         return projects.tests(opts.root, native)
+    if opts.command == "game":
+        return game.execute(opts)
     path = opts.source
     if opts.command == "web":
         return web.execute(opts, native)
@@ -89,6 +92,10 @@ def execute(opts: argparse.Namespace) -> int:
     except CompileError as error:
         print(error.display(str(path), source), file=sys.stderr)
         return 1
+    if code.startswith(game.MARKER) and opts.command in ("run", "build"):
+        if getattr(opts, "output", None):
+            raise ValueError("oyun kitaplığı proje içindeki .retak dizinine yazılır")
+        return game.project(path, code, opts.command == "run")
     if opts.command == "check":
         print(f"{path} OK")
     elif opts.command == "run":

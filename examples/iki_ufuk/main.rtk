@@ -1,0 +1,76 @@
+import retak.game as game
+
+# Dikey hız her iki dünyada da metre/saniye, yukarı pozitif.
+def dikey(oyuncu: game.Node, hız: float, dt: float) -> float {
+    if (game.grounded(oyuncu) and game.pressed("jump")) {
+        return 8.6
+    }
+    return hız - 21.0 * dt
+}
+
+def start() {
+    game.camera(game.node("Forest/View"))
+}
+
+def physics(dt: float) {
+    if (game.pressed("ui_cancel")) {
+        game.trigger("quit")
+        return
+    }
+    if (game.pressed("restart")) {
+        game.trigger("reset")
+        return
+    }
+    if (game.pressed("shift_world")) {
+        önce = game.flag("courtyard")
+        game.trigger("shift")
+        if (önce != game.flag("courtyard")) {
+            # Geçiş adımında giriş hızı, taşınan hızın üzerine yazmasın.
+            if (önce) {
+                düz = game.node("Forest/Fox")
+                hız2 = game.velocity2(düz)
+                game.move2(düz, game.Vec2(hız2.x, hız2.y + 21.0 * dt * 64.0))
+            } else {
+                derin = game.node("Yard/Fox")
+                hız3 = game.velocity3(derin)
+                game.move3(derin, game.Vec3(hız3.x, hız3.y - 21.0 * dt, 0))
+            }
+            return
+        }
+    }
+    x = game.axis("left", "right") * 4.8
+    if (game.flag("courtyard")) {
+        tilki = game.node("Yard/Fox")
+        v = game.velocity3(tilki)
+        z = game.axis("forward", "back") * 4.8
+        if (x != 0.0 and z != 0.0) {
+            x = x * 0.70710678
+            z = z * 0.70710678
+        }
+        game.move3(tilki, game.Vec3(x, dikey(tilki, v.y, dt), z))
+        if (game.position3(tilki).y < -4.0) { game.trigger("respawn") }
+    } else {
+        tilki = game.node("Forest/Fox")
+        v = game.velocity2(tilki)
+        y = dikey(tilki, -v.y / 64.0, dt)
+        game.move2(tilki, game.Vec2(x * 64.0, -y * 64.0))
+        if (game.position2(tilki).y > 740.0) { game.trigger("respawn") }
+    }
+}
+
+def contact(other: game.Node) {
+    if (game.named(other, "Key") and not game.flag("taken")) {
+        game.set_flag("taken", True)
+        game.set_flag("key", True)
+        game.trigger("pickup")
+    }
+    if (game.named(other, "Gate") and not game.flag("open")) {
+        if (game.flag("key")) {
+            game.set_flag("key", False)
+            game.set_flag("open", True)
+            game.trigger("unlock")
+        } else {
+            game.trigger("locked")
+        }
+    }
+}

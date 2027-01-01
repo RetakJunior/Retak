@@ -1,0 +1,14 @@
+config_version=5
+
+[application]
+config/name="İki Ufuk"
+run/main_scene="res://main.tscn"
+
+[display]
+window/size/viewport_width=1152
+window/size/viewport_height=648
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.09, 0.12, 0.23, 1)

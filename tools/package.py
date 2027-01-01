@@ -63,7 +63,7 @@ def main():
     with zipfile.ZipFile(app, "a") as archive:
         put(archive, "__main__.py", "from retaklang.cli import main\nraise SystemExit(main())\n")
         for file in sorted(PACKAGE.iterdir()):
-            if file.suffix in (".py", ".h"):
+            if file.suffix in (".py", ".h", ".gd", ".gdextension"):
                 put(archive, file.relative_to(ROOT), file.read_bytes())
     app.chmod(0o755)
     vsix = OUT / "retak.vsix"
@@ -93,6 +93,10 @@ def main():
             ROOT / "docs/MASAUSTU.md",
             ROOT / "docs/WEB.md",
             ROOT / "docs/RETAK06.md",
+            ROOT / "docs/OYUN.md",
+            *sorted((ROOT / "examples/iki_ufuk").glob("*.gd")),
+            ROOT / "examples/iki_ufuk/project.godot",
+            ROOT / "examples/iki_ufuk/main.tscn",
             ROOT / "benchmarks/README.md",
             *sorted((ROOT / "examples").rglob("*.rtk")),
             *sorted((ROOT / "examples/web").glob("*.rtks")),

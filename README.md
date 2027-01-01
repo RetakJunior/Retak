@@ -2,7 +2,7 @@
 
 Retak, statik tiplerle çalışan ve yerel makine koduna derlenen bir programlama dilidir. Kaynak dosyaları `.rtk` uzantısını kullanır.
 
-**0.6.2 · Deneysel** · Linux x86-64 · GCC ve Clang
+**0.7.0 · Deneysel** · Linux x86-64 · GCC ve Clang
 
 [Retak öğren](https://retakjunior.github.io/Retak/) · 90 Türkçe ders, kod örnekleri ve mini alıştırmalar · [Site kaynakları](learn/)
 
@@ -22,6 +22,18 @@ print(sayılar.pop(), len(sayılar))  # 25 5
 ```
 
 **0.2’den geçiş** için girintili blokları `{ ... }` içine alın. `if`, `while` ve `for` başlıklarında parantez zorunludur. Eski bloklar derlenmez. [Yeni yazım ve geçiş örnekleri](docs/DIL.md#bloklar-ve-koşullar)
+
+## Retak 0.7 ile oyun
+
+[İki Ufuk](examples/iki_ufuk/main.rtk) içinde tilkiyi yönet, ormanda anahtarı al ve avludaki kapıyı aç. [Godot 4.4.1](https://github.com/godotengine/godot-builds/releases/tag/4.4.1-stable) standart x86-64 sürümünü kur. Godot komutu PATH dışındaysa `GODOT` değişkenine çalıştırılabilir dosyanın yolunu ver.
+
+```bash
+python3 retak game run examples/iki_ufuk
+python3 retak game init ilk_oyunum
+python3 retak game run ilk_oyunum
+```
+
+Hareket için WASD veya ok tuşlarını, zıplamak için boşluk tuşunu, boyut değiştirmek için Q ve yeniden başlamak için R tuşunu kullan. [Oyun kılavuzu](docs/OYUN.md) olayları, tipleri ve testleri açıklar.
 
 ## Retak 0.6 ile web
 
@@ -45,7 +57,7 @@ VS Code’da web giriş dosyasını açıp dünya simgesine basabilirsiniz. [Web
 
 Python 3.11 veya üstü, GCC ya da Clang ve C standart kitaplığının geliştirme dosyaları gerekir. Derleyici için ek Python paketi veya yönetici izni gerekmez.
 
-**Hazır paketle** `Retak-0.6.2-linux.zip` arşivini açın. İçindeki klasörde aşağıdaki komutları çalıştırın. Yalnızca terminal kurulumu için `--vscode` seçeneğini çıkarın.
+**Hazır paketle** `Retak-0.7.0-linux.zip` arşivini açın. İçindeki klasörde aşağıdaki komutları çalıştırın. Yalnızca terminal kurulumu için `--vscode` seçeneğini çıkarın.
 
 ```bash
 python3 install.py --vscode
@@ -59,15 +71,15 @@ retak run examples/moduller/main.rtk
 git clone https://github.com/RetakJunior/Retak.git
 cd Retak
 make package
-python3 -m zipfile -e dist/Retak-0.6.2-linux.zip build/kurulum
-python3 build/kurulum/Retak-0.6.2-linux/install.py --vscode
+python3 -m zipfile -e dist/Retak-0.7.0-linux.zip build/kurulum
+python3 build/kurulum/Retak-0.7.0-linux/install.py --vscode
 ```
 
 Kurucu önce küçük bir programı derleyip çalıştırır. Ardından tek dosyalık derleyiciyi `~/.local/bin/retak` konumuna koyar. Bu dizin `PATH` içinde yoksa kabuk profilinize `export PATH="$HOME/.local/bin:$PATH"` ekleyin ve yeni bir terminal açın. Kurulumdan sonra kaynak klasörünü taşıyabilirsiniz. Kurulumsuz kullanım için depodaki `./retak` veya paketteki `python3 retak.pyz` yeterlidir.
 
 ### VS Code
 
-[VSIX indir](https://retakjunior.github.io/Retak/retak.vsix) · [Linux kurulum paketini indir](https://retakjunior.github.io/Retak/Retak-0.6.2-linux.zip)
+[VSIX indir](https://retakjunior.github.io/Retak/retak.vsix) · [Linux kurulum paketini indir](https://retakjunior.github.io/Retak/Retak-0.7.0-linux.zip)
 
 [İngilizce uzantı rehberi](vscode/README.md) · Dosya simgeleri, komutlar ve üç dosyalı web örneği
 
@@ -98,7 +110,7 @@ retak run examples/masaustu/yilan.rtk
 
 [Bugün](examples/masaustu/liste.rtk) tek oturumluk görev listesidir. [Filiz](examples/masaustu/yilan.rtk) bir Yılan oyunudur. Boşlukla başlayın, oklar veya WASD ile yön değiştirin. [Masaüstü kılavuzu](docs/MASAUSTU.md) pencere örneğini ve tüm çağrıları içerir.
 
-Kaynak depoda `make desktop` iki programı derleyip `dist/Retak-0.6.2-masaustu-linux-x86_64.tar.gz` arşivine koyar. Arşivi açtıktan sonra `./liste` veya `./yilan` çalıştırın. Bu dosyalar Retak kurulmadan da açılır.
+Kaynak depoda `make desktop` iki programı derleyip `dist/Retak-0.7.0-masaustu-linux-x86_64.tar.gz` arşivine koyar. Arşivi açtıktan sonra `./liste` veya `./yilan` çalıştırın. Bu dosyalar Retak kurulmadan da açılır.
 
 ## Bloklar ve döngüler
 

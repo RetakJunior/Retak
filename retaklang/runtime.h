@@ -187,6 +187,7 @@ static bool rk_utf8(const unsigned char *p, size_t len) {
     return true;
 }
 
+#ifndef RK_GAME
 static _Noreturn __attribute__((cold)) void rk_io_error(const char *path, rk_site line) {
     int err = errno;
     fprintf(stderr, "%s:%d: Retak: %s: %s\n", line.file, line.number, path, strerror(err));
@@ -280,3 +281,4 @@ static void rk_write_text(rk_str path, rk_str text, bool append, rk_site line) {
     free(tmp);
     if (error) { errno = error; rk_io_error(path.data, line); }
 }
+#endif

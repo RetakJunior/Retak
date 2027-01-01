@@ -19,7 +19,7 @@ packages = ["retaklang"]
 version = {attr = "retaklang.__version__"}
 
 [tool.setuptools.package-data]
-retaklang = ["*.h"]
+retaklang = ["*.h", "*.gd", "*.gdextension"]
 
 [tool.ruff]
 line-length = 100

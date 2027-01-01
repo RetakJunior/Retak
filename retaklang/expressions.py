@@ -327,6 +327,8 @@ class Expressions(Emitter):
                 return Value("void", "")
             return self.temp(result, call, owned=True)
         if name in FILE_OPS:
+            if self.program.game:
+                fail(node, "oyun hedefinde dosya işlemleri henüz desteklenmiyor")
             return self.file_operation(node, name)
         if name == "print":
             self.print_node = node

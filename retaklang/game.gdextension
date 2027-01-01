@@ -1,0 +1,7 @@
+[configuration]
+entry_symbol = "retak_init"
+compatibility_minimum = "4.4"
+
+[libraries]
+linux.x86_64 = "res://.retak/game.so"
+windows.x86_64 = "res://.retak/game.dll"

@@ -4,6 +4,7 @@ import ast
 from contextlib import contextmanager
 from importlib.resources import files
 
+from . import game
 from .desktop import MARKER
 from .expressions import Expressions
 from .model import INTEGERS, CompileError, Value, c_string, fail
@@ -289,6 +290,10 @@ class Compiler(Expressions):
         self.emit(f"#define RK_SOURCE {c_string(filename)}")
         self.result = None
         self.storage = 0
+        if p.game:
+            if self.modules - {"game"}:
+                raise CompileError("oyun hedefi web, sqlite veya desktop ile birleştirilemez")
+            return game.generate(p, prototypes, self.lines, CALL_BUDGET)
         with self.scope("int main(int argc, char **argv)"):
             self.emit(f"size_t rk_budget = {CALL_BUDGET} - rk_script_cost;")
             self.emit("rk_argc = argc > 0 ? argc - 1 : 0;")

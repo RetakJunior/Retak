@@ -1,0 +1,23 @@
+import retak.game as game
+
+def start() {
+    body = game.node("Player")
+    game.place2(body, game.Vec2(0, 0))
+    assert game.position2(body).x == 0.0
+    print("Retak start")
+}
+def physics(dt: float) {
+    body = game.node("Player")
+    hit = game.move2(body, game.Vec2(game.axis("ui_left", "ui_right") * 200.0, 0))
+    if (hit) {
+        game.trigger("hit")
+    }
+}
+def contact(other: game.Node) {
+    assert game.time() > 0.0
+    assert game.down("ui_right")
+    assert game.valid(other)
+    assert game.named(other, "Wall")
+    print("Retak contact", True)
+    game.trigger("done")
+}

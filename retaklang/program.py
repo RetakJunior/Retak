@@ -5,6 +5,7 @@ import ast
 from .model import ALIASES, BUILTINS, C_TYPES, INTEGERS, Function, fail, integer
 from .modules import Loader
 from .ownership import aggregate_helpers, list_helpers
+from .stdlib import NODE, V2, V3
 
 
 class Program:
@@ -20,6 +21,12 @@ class Program:
         self.functions: dict[str, Function] = {}
         self.script: list[ast.stmt] = []
         tree = Loader(source, filename)
+        self.game = tree.game
+        if self.game:
+            self.c_types.update({NODE: "int64_t", V2: "rk_vec2", V3: "rk_vec3"})
+            self.sizes.update({NODE: 8, V2: 16, V3: 24})
+            for t, axes in ((V2, "xy"), (V3, "xyz")):
+                self.records[t] = dict.fromkeys(axes, "f64")
         for node in tree.body:
             if isinstance(node, ast.ClassDef):
                 self.record(node)

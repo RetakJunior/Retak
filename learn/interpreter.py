@@ -354,6 +354,8 @@ def run(payload):
             Path(path).write_text(source)
         source = data["files"][filename]
         program = Program(source, filename)
+        if program.game:
+            raise CompileError("Oyun için Godot ve yerel retak game run komutu gerekli")
         checker = Checker(program, optimize=False)
         checker.generate(filename)
         machine = Machine(program, data.get("args", []))

@@ -197,7 +197,7 @@ def editor() {
 def kurulum() {
     web.html("""<article id="kurulum"><span class="tag">LINUX · x86-64</span><h1>Retak kurulumu</h1>
 <p>Git, Make, Python 3.11 veya üstü, GCC ya da Clang ve C geliştirme dosyalarını hazırla. Komutları terminalde sırayla çalıştır.</p>
-<p>Hazır paketler · <a class="install-link" download href="retak.vsix">VS Code uzantısını indir</a> · <a class="install-link" download href="Retak-0.6.2-linux.zip">Linux kurulum paketini indir</a></p>
+<p>Hazır paketler · <a class="install-link" download href="retak.vsix">VS Code uzantısını indir</a> · <a class="install-link" download href="Retak-0.7.0-linux.zip">Linux kurulum paketini indir</a></p>
 <p>VS Code’da Extensions → … → Install from VSIX… ile retak.vsix dosyasını seç. Programları çalıştırmak için Linux paketini aç ve klasöründe <code>python3 install.py</code> çalıştır. Kaynaktan kurulum için aşağıdaki adımları izle.</p>
 <h3>1. Kaynağı indir ve dene</h3>""")
     kod("Terminal", """git clone https://github.com/RetakJunior/Retak.git
@@ -205,8 +205,8 @@ cd Retak
 ./retak --version""")
     web.html('<p>Bu klasörde ./retak ile program çalıştırabilirsin. Her dizinden retak komutunu kullanmak için kuruluma devam et.</p><h3>2. Paketi oluştur ve kur</h3>')
     kod("Terminal", """make package
-python3 -m zipfile -e dist/Retak-0.6.2-linux.zip build/kurulum
-python3 build/kurulum/Retak-0.6.2-linux/install.py
+python3 -m zipfile -e dist/Retak-0.7.0-linux.zip build/kurulum
+python3 build/kurulum/Retak-0.7.0-linux/install.py
 retak --version""")
     web.html("""<p>VS Code kullanıyorsan kurulum komutunun sonuna <code>--vscode</code> ekle. Komut bulunamazsa <code>~/.local/bin</code> dizinini PATH’e ekleyip yeni bir terminal aç.</p>
 <h3>3. İlk dosyanı çalıştır</h3><p>Boş bir klasörde dene.rtk oluştur. İlk dersin kodunu bu dosyaya kaydet. Terminali aynı klasörde açıp <code>retak dene.rtk</code> çalıştır.</p>
@@ -234,6 +234,6 @@ def main() {
         sayfa(d)
     }
     web.html("""<div class="paging"><a id="prev" href="#dersler">← Dersler</a><a class="btn primary" id="next" href="#dersler">Sonraki ders →</a></div></div></div>
-</main><footer class="wrap"><span>Retak 0.6.2 · Deneysel</span><a href="https://github.com/RetakJunior/Retak/tree/main/learn">Bu site Retak ile yazıldı ↗</a></footer>
+</main><footer class="wrap"><span>Retak 0.7.0 · Deneysel</span><a href="https://github.com/RetakJunior/Retak/tree/main/learn">Bu site Retak ile yazıldı ↗</a></footer>
 </body></html>""")
 }
