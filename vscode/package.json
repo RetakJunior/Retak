@@ -2,7 +2,7 @@
   "name": "retak",
   "displayName": "Retak",
   "description": "Write, check and run Retak programs. Preview web pages with Retak styles and browser scripts.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "icon": "icons/logo.png",
   "repository": {
     "type": "git",

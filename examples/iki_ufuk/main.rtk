@@ -17,6 +17,32 @@ def physics(dt: float) {
         game.trigger("quit")
         return
     }
+    if (game.pressed("save")) {
+        if (game.save_game("journey")) {
+            game.trigger("saved")
+        } else {
+            game.trigger("save_failed")
+        }
+        return
+    }
+    if (game.pressed("load")) {
+        if (game.load_game("journey")) {
+            game.trigger("loaded")
+        } else {
+            game.trigger("load_failed")
+        }
+        return
+    }
+    if (game.pressed("enter_mill") and game.flag("open") and not game.flag("mill")) {
+        game.trigger("mill")
+        game.sound(game.node("FX/Wood"))
+        game.save_game("checkpoint")
+        return
+    }
+    if (game.pressed("restore")) {
+        if (not game.load_game("checkpoint")) { game.trigger("load_failed") }
+        return
+    }
     if (game.pressed("restart")) {
         game.trigger("reset")
         return
@@ -59,16 +85,31 @@ def physics(dt: float) {
 }
 
 def contact(other: game.Node) {
+    if (game.named(other, "Guard") and not game.flag("power")) {
+        game.trigger("caught")
+        game.sound(game.node("FX/Wood"))
+    }
+    if (game.named(other, "Lever") and not game.flag("power")) {
+        game.set_flag("power", True)
+        game.trigger("power")
+        game.sound(game.node("FX/Water"))
+        game.animate(game.node("FX/Motion"), "pulse")
+        game.save_game("checkpoint")
+    }
     if (game.named(other, "Key") and not game.flag("taken")) {
         game.set_flag("taken", True)
         game.set_flag("key", True)
         game.trigger("pickup")
+        game.animate(game.node("FX/Motion"), "pulse")
+        game.sound(game.node("FX/Key"))
     }
     if (game.named(other, "Gate") and not game.flag("open")) {
         if (game.flag("key")) {
             game.set_flag("key", False)
             game.set_flag("open", True)
             game.trigger("unlock")
+            game.sound(game.node("FX/Wood"))
+            game.save_game("checkpoint")
         } else {
             game.trigger("locked")
         }

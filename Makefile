@@ -43,7 +43,7 @@ learn: package
 .PHONY: learn-package
 learn-package: learn
 	mkdir -p dist
-	$(PYTHON) -m zipfile -c dist/Retak-0.7.0-akademi.zip build/learn
+	$(PYTHON) -m zipfile -c dist/Retak-0.8.0-akademi.zip build/learn
 
 .PHONY: play test-game
 GODOT ?= $(or $(wildcard $(CURDIR)/build/godot/Godot_v4.4.1-stable_linux.x86_64),$(shell command -v godot4 || command -v godot))
@@ -54,3 +54,9 @@ play:
 test-game:
 	@test -n "$(GODOT)" || { echo "Godot 4.4.1 gerekli"; exit 1; }
 	GODOT="$(GODOT)" $(PYTHON) -m unittest discover -s tests -p test_game.py -v
+	GODOT="$(GODOT)" $(PYTHON) -m unittest discover -s tests -p test_studio.py -v
+
+.PHONY: studio
+studio:
+	@test -f build/studio/main.rtk || $(PYTHON) retak game init build/studio
+	GODOT="$(GODOT)" $(PYTHON) retak game edit build/studio

@@ -26,7 +26,7 @@ You should see `1`, `4` and `9` on separate lines in the integrated terminal. If
 
 Running, checking, testing and previewing require the Retak compiler. On Linux x86-64, install Python 3.11 or later, GCC or Clang, and the C development headers. Make sure the VS Code `code` command is available.
 
-**From the Linux bundle** — Extract [Retak-0.7.0-linux.zip](https://retakjunior.github.io/Retak/Retak-0.7.0-linux.zip) and run these commands in the folder containing `install.py`.
+**From the Linux bundle** — Extract [Retak-0.8.0-linux.zip](https://retakjunior.github.io/Retak/Retak-0.8.0-linux.zip) and run these commands in the folder containing `install.py`.
 
 ```sh
 python3 install.py --vscode
@@ -37,8 +37,8 @@ python3 install.py --vscode
 
 ```sh
 make package
-python3 -m zipfile -e dist/Retak-0.7.0-linux.zip build/setup
-python3 build/setup/Retak-0.7.0-linux/install.py --vscode
+python3 -m zipfile -e dist/Retak-0.8.0-linux.zip build/setup
+python3 build/setup/Retak-0.8.0-linux/install.py --vscode
 ```
 
 **Already have the compiler?** Select **Extensions → … → Install from VSIX…** and choose `retak.vsix`. The extension looks for `~/.local/bin/retak` first, then searches your `PATH`.

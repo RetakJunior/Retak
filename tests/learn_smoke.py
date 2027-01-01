@@ -170,7 +170,7 @@ def main():
             if line.startswith("## ")
         ]
         expect(page.locator("main h2")).to_have_count(len(headings))
-        expect(page.get_by_role("heading", name="Native games in Retak 0.7")).to_be_visible()
+        expect(page.get_by_role("heading", name="Native games in Retak 0.8")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         markdown = (ROOT / "learn/forAI/README.md").read_bytes()
         for name in ("forAI/README.md", "llms-full.txt"):

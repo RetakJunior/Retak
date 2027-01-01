@@ -1,6 +1,6 @@
 # Retak forAI
 
-English language reference for Retak 0.7.0. This is a self-contained guide for writing, reviewing and repairing Retak code. Target the installed compiler version. The native compiler, browser event language and learning playground have different capabilities.
+English language reference for Retak 0.8.0. This is a self-contained guide for writing, reviewing and repairing Retak code. Target the installed compiler version. The native compiler, browser event language and learning playground have different capabilities.
 
 ## First program
 
@@ -33,8 +33,8 @@ git clone https://github.com/RetakJunior/Retak.git
 cd Retak
 ./retak --version
 make package
-python3 -m zipfile -e dist/Retak-0.7.0-linux.zip build/setup
-python3 build/setup/Retak-0.7.0-linux/install.py --vscode
+python3 -m zipfile -e dist/Retak-0.8.0-linux.zip build/setup
+python3 build/setup/Retak-0.8.0-linux/install.py --vscode
 ```
 
 Omit `--vscode` for the CLI alone. The installer writes `~/.local/bin/retak`. Add this directory to `PATH` if needed. In a checkout, `./retak` uses the current source. In VS Code the extension uses the installed compiler first. Check the version of each when behavior differs.
@@ -400,11 +400,16 @@ Before returning generated code, identify the entry file, check scope and return
 
 For text transformations test empty strings, non-ASCII data and boundary values. For collections test empty inputs and the last valid index. For a web project check each source file, build the static output, exercise events and test the request path separately. Keep untrusted values out of literal HTML and SQL. When describing a result, distinguish a successful type check, a successful build and an observed execution.
 
-## Native games in Retak 0.7
+## Native games in Retak 0.8
 
 Use `import retak.game as game` in a Godot project. This selects a native library target. Define `def physics(dt: float)` with seconds per physics step. Optional callbacks are `def start()` and `def contact(other: game.Node)`. All three return no value. Use the included Iki Ufuk project as a runnable example. Do not use top-level statements, main, file operations, desktop, web or SQLite in this target.
 
 - Get a descendant by relative path with `game.node("Player")`. A Node is an opaque identity. Check it with `game.valid(body)` or compare a live node's name using `game.named(body, "Key")`.
-- Construct `game.Vec2(x, y)` or `game.Vec3(x, y, z)` with floating point components. In 2D use `game.position2(body)`, `game.place2(body, position)`, `game.velocity2(body)` and `game.move2(body, velocity)`. In 3D use `game.position3(body)`, `game.place3(body, position)`, `game.velocity3(body)` and `game.move3(body, velocity)`. Move takes units per second, calls move_and_slide and returns a collision boolean. Only character bodies support velocity, motion and `game.grounded(body)`.
+- Construct `game.Vec2(x, y)` or `game.Vec3(x, y, z)` with floating point components. In 2D use `game.position2(body)`, `game.place2(body, position)`, `game.velocity2(body)` and `game.move2(body, velocity)`. In 3D use `game.position3(body)`, `game.place3(body, position)`, `game.velocity3(body)` and `game.move3(body, velocity)`. Move takes units per second, calls move_and_slide and returns a collision boolean. Only character bodies support velocity, motion, `game.on_wall(body)` and `game.grounded(body)`.
 - Read mapped actions with `game.down("left")`, `game.pressed("jump")` or `game.axis("left", "right")`. Read simulation seconds with `game.time()`. Activate a camera with `game.camera(view)`.
 - Share per-scene booleans with `game.set_flag("open", True)` and `game.flag("open")`. Emit a project event with `game.trigger("unlock")`. The host owns scene objects, action bindings and contact signal connections. Start the demo with `retak game run examples/iki_ufuk` using official Godot 4.4.1 x86-64.
+
+Use `retak game edit PROJECT` for the Godot scene editor with the Retak dock. Run `retak game export PROJECT` for a native release directory. Install the matching 4.4.1 release template first.
+
+- `game.text(label, message)` updates a Label, Label3D or Button. `game.animate(player, clip)` plays a named clip on an AnimationPlayer or AnimatedSprite. `game.sound(speaker)` plays a configured audio stream.
+- `game.save_game("journey")` and `game.load_game("journey")` return a boolean. A slot name must be an identifier of up to 48 characters. Each slot stores the current scene flags and the JSON checkpoint supplied by the host. Saving rotates the previous valid file to a backup. A failed load leaves the live game intact.

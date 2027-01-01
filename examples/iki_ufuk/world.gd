@@ -2,7 +2,10 @@ extends "res://.retak/host.gd"
 
 const SCALE := 64.0
 const ORIGIN := Vector2(576,504)
-const KEYS := {"left":[KEY_A, KEY_LEFT], "right":[KEY_D, KEY_RIGHT],
+const BUTTONS := {"jump":JOY_BUTTON_A,"shift_world":JOY_BUTTON_X,
+    "enter_mill":JOY_BUTTON_Y,"save":JOY_BUTTON_RIGHT_SHOULDER,
+    "load":JOY_BUTTON_LEFT_SHOULDER,"restore":JOY_BUTTON_BACK}
+const KEYS := {"enter_mill":[KEY_E],"save":[KEY_F5],"load":[KEY_F9],"restore":[KEY_F8],"left":[KEY_A, KEY_LEFT], "right":[KEY_D, KEY_RIGHT],
     "forward":[KEY_W, KEY_UP], "back":[KEY_S, KEY_DOWN],
     "jump":[KEY_SPACE], "shift_world":[KEY_Q], "restart":[KEY_R]}
 var forest := preload("forest.gd").new()
@@ -19,6 +22,8 @@ var notice: Label
 var until := 0.0
 var test
 var begun := false
+var mill := preload("mill.gd").new()
+var caught := false
 
 func _ready():
     for action in KEYS:
@@ -28,13 +33,29 @@ func _ready():
             var event := InputEventKey.new()
             event.physical_keycode = code
             InputMap.action_add_event(action,event)
+    for action in BUTTONS:
+        var button := InputEventJoypadButton.new()
+        button.button_index = BUTTONS[action]
+        InputMap.action_add_event(action,button)
+    for action in ["left","right","forward","back"]:
+        var axis := InputEventJoypadMotion.new()
+        axis.axis = JOY_AXIS_LEFT_X if action in ["left","right"] else JOY_AXIS_LEFT_Y
+        axis.axis_value = -1 if action in ["left","forward"] else 1
+        InputMap.action_add_event(action,axis)
     forest.name = "Forest"
     yard.name = "Yard"
     add_child(forest)
     add_child(yard)
     build_forest()
     build_yard()
+    add_child(mill)
+    mill.setup(self)
+    hud.name = "HUD"
     make_hud()
+    notice.name = "Notice"
+    var fx = preload("effects.gd").new()
+    fx.name = "FX"
+    add_child(fx)
     triggered.connect(on_event)
     reset()
     super()
@@ -153,10 +174,15 @@ func make_hud():
     var controls = make_label(Vector2(0,589),18,"fff3d9")
     controls.size.x = 1152
     controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    controls.text = "W A S D    Hareket         BOŞLUK    Zıpla         Q    Boyut değiştir         R    Yeniden başla         ESC    Çık"
+    controls.text = "WASD   Hareket      BOŞLUK   Zıpla      Q   Boyut      F5   Kaydet      F9   Yükle      F8   Kontrol noktası      R   Baştan"
+    controls.add_theme_font_size_override("font_size",16)
 
 func reset():
     flags.clear()
+    mill.power(false)
+    mill.time = 0
+    mill.water = 470
+    caught = false
     depth = 0
     key.visible = true
     yard.door.position.y = 0
@@ -175,6 +201,7 @@ func activate(is3):
     notice.text = ""
     flags.courtyard = is3
     forest.visible = not is3
+    mill.active(not is3 and flags.get("mill",false))
     yard.visible = is3
     forest.get_node("View").enabled = not is3
     if is3: yard.get_node("View").make_current()
@@ -183,7 +210,11 @@ func activate(is3):
     title.text = "İKİ UFUK    /    " + ("3D   •   Avlu" if is3 else "2D   •   Orman")
     task.text = "Ormandaki altın anahtarı bul."
     if flags.get("taken",false): task.text = "Anahtar sende. Avludaki kapıya ulaş."
-    if flags.get("open",false): task.text = "Kapı açıldı. İlk görev tamamlandı!"
+    if flags.get("open",false): task.text = "Kapı açık. E veya Y ile su değirmenine geç."
+    if flags.get("mill",false):
+        if not is3: title.text = "İKİ UFUK    /    2D   •   Değirmen"
+        task.text = "Bekçiyi atlat ve değirmenin sağındaki kolu indir."
+        if flags.get("power",false): task.text = "İkinci ışık yandı. Değirmen çalışıyor!"
 
 func tell(text):
     notice.text = text
@@ -193,6 +224,19 @@ func on_event(event):
     match event:
         "quit": get_tree().quit()
         "reset": reset()
+        "save_failed": tell("Kayıt yazılamadı.")
+        "load_failed": tell("Geçerli kayıt bulunamadı.")
+        "saved": tell("Oyun kaydedildi.")
+        "loaded": tell("Kayıt yüklendi.")
+        "mill":
+            flags.mill = true
+            respawn()
+            tell("Su değirmeni")
+        "caught": caught = true
+        "power":
+            mill.power(true)
+            task.text = "İkinci ışık yandı. Değirmen çalışıyor!"
+            tell("Su seviyesi düştü!")
         "respawn":
             respawn()
             tell("Tekrar dene!")
@@ -204,11 +248,15 @@ func on_event(event):
         "locked": tell("Kapı kilitli. Anahtar ormanda.")
         "unlock":
             yard.get_node("Barrier").set_deferred("collision_layer",0)
-            task.text = "Kapı açıldı. İlk görev tamamlandı!"
+            task.text = "Kapı açık. E veya Y ile su değirmenine geç."
             tell("İlk ışığı uyandırdın!")
 
 func _physics_process(delta):
     if not begun: return
+    if caught:
+        caught = false
+        respawn()
+        tell("Bekçi seni gördü. Üzerinden zıpla!")
     super(delta)
     if elapsed > until: notice.text = ""
     if flags.courtyard:
@@ -257,3 +305,41 @@ func switch_world():
             activate(true)
             return
     tell("Güvenli geçiş yok")
+
+func checkpoint():
+    var p := solid.position if flags.courtyard else Vector3(
+        (flat.position.x-ORIGIN.x)/SCALE,(ORIGIN.y-flat.position.y)/SCALE,depth)
+    return {"x":p.x,"y":p.y,"z":p.z,"time":mill.time}
+
+func accepts_checkpoint(state, saved):
+    if not saved.has("courtyard"): return false
+    for field in ["x","y","z","time"]:
+        if not (state.get(field) is float or state.get(field) is int): return false
+        if not is_finite(state[field]): return false
+    if saved.get("open",false) and (saved.get("key",false) or not saved.get("taken",false)): return false
+    if saved.get("power",false) and not saved.get("mill",false): return false
+    if saved.get("mill",false) and not saved.get("open",false): return false
+    return abs(state.x)<10 and abs(state.z)<5 and state.y>-5 and state.y<12 and state.time>=0
+
+func restore_checkpoint(state):
+    caught = false
+    key.visible = not flags.get("taken",false)
+    var unlocked = flags.get("open",false)
+    yard.door.position.y = -2.7 if unlocked else 0.0
+    yard.get_node("Barrier").collision_layer = 0 if unlocked else 1
+    mill.time = state.time
+    mill.power(flags.get("power",false))
+    mill.water = 551 if mill.turning else 470
+    depth = state.z
+    flat.velocity = Vector2.ZERO
+    solid.velocity = Vector3.ZERO
+    var pos = Vector3(state.x,state.y,state.z)
+    var pixel = ORIGIN+Vector2(pos.x,-pos.y)*SCALE
+    activate(flags.courtyard)
+    if flags.courtyard and safe(solid,pos,Vector3.ZERO,true):
+        solid.position = pos
+    elif not flags.courtyard and safe(flat,pixel,Vector2.ZERO,true):
+        flat.position = pixel
+    else:
+        respawn()
+        tell("Güvenli başlangıç noktasına dönüldü.")

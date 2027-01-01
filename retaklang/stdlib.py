@@ -4,6 +4,11 @@ from . import desktop
 
 NODE, V2, V3 = "@game.Node", "@game.Vec2", "@game.Vec3"
 GAME = {
+    "text": ("void", NODE, "str"),
+    "sound": ("void", NODE),
+    "animate": ("void", NODE, "str"),
+    "save_game": ("bool", "str"),
+    "load_game": ("bool", "str"),
     "node": (NODE, "str"),
     "valid": ("bool", NODE),
     "named": ("bool", NODE, "str"),
@@ -13,6 +18,7 @@ GAME = {
     "time": ("f64",),
     "flag": ("bool", "str"),
     "set_flag": ("void", "str", "bool"),
+    "on_wall": ("bool", NODE),
     "grounded": ("bool", NODE),
     "camera": ("void", NODE),
     "trigger": ("void", "str"),

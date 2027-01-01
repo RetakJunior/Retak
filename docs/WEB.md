@@ -5,7 +5,7 @@
 
 ## Hazır web paketini dene
 
-`Retak-0.7.0-web-linux-x86_64.tar.gz` arşivini çıkar. Klasörlerin içinde şunları bulacaksın.
+`Retak-0.8.0-web-linux-x86_64.tar.gz` arşivini çıkar. Klasörlerin içinde şunları bulacaksın.
 
 - **site** klasöründeki `index.html` dosyasına çift tıkla. Temayı değiştir, bir not yaz ve **Notu önizle** düğmesine bas. Bu kipte kayıt yapılmaz. HTML, CSS ve JS dosyalarını aynı klasörde tut.
 - **server** klasöründe `python3 app.py --port 8000` çalıştır. Tarayıcıda `http://localhost:8000/` adresini aç. **Gözlemi kaydet** ile eklenen notlar SQLite’a yazılır ve sayfa yenilendiğinde görünür. Sunucuyu Ctrl+C ile durdurabilirsin.

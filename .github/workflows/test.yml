@@ -119,6 +119,8 @@ jobs:
       - name: Exercise real movement, contacts and dimension switches
         env:
           GODOT: ${{ github.workspace }}/${{ matrix.runner }}
-        run: python -m unittest discover -s tests -p test_game.py -v
+        run: |
+          python -m unittest discover -s tests -p test_game.py -v
+          python -m unittest discover -s tests -p test_studio.py -v
       - name: Cross-compile the movement example
         run: python retak game build tests/game_smoke --target ${{ matrix.cross }}

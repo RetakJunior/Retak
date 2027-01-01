@@ -70,7 +70,7 @@ def generate(program, prototypes, lines, budget):
 
 def configure(commands):
     cli = commands.add_parser("game", help="Godot için Retak oyunu derle veya çalıştır")
-    cli.add_argument("action", choices=["init", "build", "run"])
+    cli.add_argument("action", choices=["init", "build", "run", "edit", "export"])
     cli.add_argument("root", type=Path, nargs="?", default=Path("."))
     cli.add_argument("--target", choices=["linux", "windows"])
     cli.add_argument("--headless", action="store_true")
@@ -94,7 +94,18 @@ def execute(opts):
     code = compile_source(path.read_text(encoding="utf-8"), str(path))
     if not code.startswith(MARKER):
         raise ValueError("oyun için import retak.game as game gerekli")
-    return project(path, code, opts.action == "run", opts.target, opts.headless, opts.test)
+    if opts.action == "edit" and opts.target:
+        raise ValueError("editör kendi sisteminin kitaplığını kullanır")
+    status = project(path, code, opts.action == "run", opts.target, opts.headless, opts.test)
+    if opts.action == "edit":
+        from .studio import edit
+
+        return edit(path.resolve().parent)
+    if opts.action == "export":
+        from .game_export import export
+
+        return export(path.resolve().parent, opts.target)
+    return status
 
 
 def project(path, code, run, target=None, headless=False, test=False):
@@ -130,12 +141,7 @@ def project(path, code, run, target=None, headless=False, test=False):
     print(output / lib, flush=True)
     if not run:
         return 0
-    godot = os.getenv("GODOT") or shutil.which("godot4") or shutil.which("godot")
-    if not godot:
-        raise ValueError(
-            "Godot 4.4.1 gerekli. GODOT değişkenini çalıştırılabilir dosyaya ayarlayın"
-        )
-    cmd = [godot, "--path", str(root)]
+    cmd = [godot(), "--path", str(root)]
     if headless:
         cmd.append("--headless")
     if test:
@@ -143,3 +149,12 @@ def project(path, code, run, target=None, headless=False, test=False):
             cmd += ["--fixed-fps", "60"]
         cmd += ["--", "--test"]
     return subprocess.run(cmd, check=False).returncode
+
+
+def godot():
+    godot = os.getenv("GODOT") or shutil.which("godot4") or shutil.which("godot")
+    if not godot:
+        raise ValueError(
+            "Godot 4.4.1 gerekli. GODOT değişkenini çalıştırılabilir dosyaya ayarlayın"
+        )
+    return godot

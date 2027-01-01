@@ -17,6 +17,14 @@ func _physics_process(_dt):
     var flat = world.flat
     var solid = world.solid
     var flags = world.flags
+    if "--verify-checkpoint" in OS.get_cmdline_user_args():
+        if frame == 2: Input.action_press("load")
+        if frame == 4:
+            check(flags.get("power",false) and flags.get("open",false) and flags.get("taken",false),"disk restore")
+            check(not world.key.visible and world.mill.turning and world.mill.visible,"world restore")
+            if not failed: print("RELOAD_OK")
+            get_tree().quit(1 if failed else 0)
+        return
     match frame:
         5: Input.action_press("right")
         21,76: Input.action_press("jump")
@@ -70,5 +78,49 @@ func _physics_process(_dt):
                 " shifts_bytes=",OS.get_static_memory_usage()-before_memory)
             print("Playthrough | memory_delta=",OS.get_static_memory_usage()-started_memory,
                 " elapsed_us=",Time.get_ticks_usec()-started)
+            Input.action_press("restore")
+        371: Input.action_release("restore")
+        375:
+            check(flags.get("open",false) and not world.key.visible,"gate checkpoint")
+            Input.action_press("enter_mill")
+        376: Input.action_release("enter_mill")
+        380:
+            check(world.mill.visible and not flags.courtyard,"mill entry")
+            check(not world.rtk_save_game("../bad"),"slot validation")
+            flat.position = world.mill.enemy.position+Vector2(0,22)
+        385:
+            check(flat.position.x<150,"guard respawn")
+            world.switch_world()
+        390:
+            check(flags.courtyard,"mill shift out")
+            Input.action_press("back")
+        410:
+            Input.action_release("back")
+            Input.action_press("right")
+        575:
+            Input.action_release("right")
+            check(abs(solid.position.x-6.2)<0.3,"cross courtyard")
+            world.switch_world()
+        580: Input.action_press("right")
+        593:
+            Input.action_release("right")
+            check(flags.get("power",false) and world.mill.turning,"wheel activated")
+            check(not world.mill.enemy.visible,"guard defeated")
+            Input.action_press("save")
+        594: Input.action_release("save")
+        600:
+            check(world.rtk_save_game("journey"),"rotate save")
+            var broken = FileAccess.open(world.save_path("journey"),FileAccess.WRITE)
+            broken.store_string("{")
+            broken.close()
+            world.reset()
+            Input.action_press("load")
+        601: Input.action_release("load")
+        608:
+            check(flags.get("power",false) and world.mill.turning,"recover backup")
+            check(world.rtk_save_game("journey"),"replace corrupt primary")
+            for speaker in world.get_node("FX").get_children():
+                if speaker is AudioStreamPlayer: speaker.stop()
+        640:
             if not failed: print("IKI_UFUK_OK")
             get_tree().quit(1 if failed else 0)
