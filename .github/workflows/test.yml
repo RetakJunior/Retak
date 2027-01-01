@@ -112,7 +112,7 @@ jobs:
           python -m pip install ziglang==0.13.0
           curl --fail -L --retry 3 -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/${{ matrix.binary }}.zip"
           echo "${{ matrix.sha512 }}  godot.zip" | sha512sum -c -
-          unzip -q godot.zip
+          python -m zipfile -e godot.zip .
           chmod +x "${{ matrix.binary }}"
       - name: Exercise real movement, contacts and dimension switches
         env:
