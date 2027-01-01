@@ -80,6 +80,10 @@ class Emitter:
 
     def binary(self, node: ast.AST, op: ast.operator, left: Value, right: Value) -> Value:
         t, x, y = left.type, left.code, right.code
+        if t == right.type == "str":
+            if not isinstance(op, ast.Add):
+                fail(node, "metin birleştirmek için + kullanın")
+            return self.temp(t, f"rk_concat({x}, {y}, RK_AT({node.lineno}))", owned=True)
         if t == right.type == "f64":
             if type(op) not in FLOAT_OPS:
                 fail(node, "f64 yalnızca +, -, * ve / işlemlerini destekler")

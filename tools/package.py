@@ -87,6 +87,7 @@ def main():
         put(archive, name + "/install.py", (ROOT / "tools/install.py").read_bytes())
         for file in [
             ROOT / "README.md",
+            ROOT / "learn/forAI/README.md",
             EDITOR / "README.md",
             ROOT / "docs/DIL.md",
             ROOT / "docs/MASAUSTU.md",

@@ -71,6 +71,21 @@ print(u16(x) + u16(y))   # 300
 
 `int("42")` ve `u32("123")` gibi dönüşümler ondalık rakamları ve isteğe bağlı işareti kabul eder. İşaretsiz dönüşümde eksi işaretine izin verilmez. Sayıdan sonra karakter kalması, boş girdi veya sınır aşımı hatadır. Tam sayıdan `f64` dönüşümü −2⁵³ ile 2⁵³ arasındaki değerlerle sınırlıdır. `f64` değerinden tam sayıya dönüşüm desteklenmez.
 
+## Metin oluşturma
+
+0.6.2 ile iki metni `+` ile birleştirebilir, `+=` ile sonucu aynı değişkene atayabilirsin. `str(değer)` sayıları ve doğruluk değerlerini `print` ile aynı biçimde metne çevirir. Metin verirsen içeriği korunur. Dizi, liste ve kayıt için göstermek istediğin alanı seç.
+
+```retak
+puan = 42
+etiket = "Puan " + str(puan)
+eski = etiket
+etiket += " 🦊"
+assert eski == "Puan 42"
+print(etiket)
+```
+
+Her birleştirme yeni bir metin üretebilir. Uzun çıktılar için döngü içinde parçaları doğrudan yazdırmak daha az kopyalama gerektirir.
+
 ## İşlemler
 
 - `+`, `-`, `*` hem tam sayılarda hem de `f64` üzerinde kullanılabilir. `/` işlemi `f64` içindir. Tam sayılarla kesirli sonuç almak için örneğin `f64(x) / f64(y)` yazın.

@@ -308,14 +308,7 @@ class Expressions(Emitter):
                 if val.type == "str":
                     self.emit(f"rk_web_text({val.code}, RK_AT({node.lineno}));")
                 elif val.type in NUMBERS or val.type == "bool":
-                    if val.type == "bool":
-                        fmt, arg = "%s", f'({val.code} ? "True" : "False")'
-                    elif val.type == "f64":
-                        fmt, arg = "%.17g", val.code
-                    elif val.type.startswith("u"):
-                        fmt, arg = "%llu", f"(unsigned long long){val.code}"
-                    else:
-                        fmt, arg = "%lld", f"(long long){val.code}"
+                    fmt, arg = self.scalar_format(node, val, "web.show")
                     with self.block(""):
                         self.emit(f"if (!rk_started) rk_web_status(200, RK_AT({node.lineno}));")
                         self.emit("char digits[64];")
@@ -345,7 +338,7 @@ class Expressions(Emitter):
             count = len(fn.params)
         elif fields:
             count = len(fields)
-        elif t in NUMBERS or name in ("len", "arg", "argc"):
+        elif t in NUMBERS or name in ("str", "len", "arg", "argc"):
             count = 0 if name == "argc" else 1
         else:
             fail(node, f"bilinmeyen fonksiyon '{name}'")
@@ -353,6 +346,22 @@ class Expressions(Emitter):
             fail(node, f"'{name}' için {count} argüman bekleniyor")
         if t in NUMBERS:
             return self.cast(node, t)
+        if name == "str":
+            value = self.expr(node.args[0])
+            if value.type == "str":
+                return value
+            fmt, arg = self.scalar_format(node, value, "str")
+            if value.type == "bool":
+                return Value("str", f"((rk_str){{{arg}, NULL}})")
+            result = self.temp("str")
+            with self.block(""):
+                self.emit("char digits[64];")
+                self.emit(f'int n = snprintf(digits, sizeof digits, "{fmt}", {arg});')
+                self.guard(node, "n < 0 || (size_t)n >= sizeof digits", "sayı metne çevrilemedi")
+                self.emit(
+                    f'{result.code} = rk_join_bytes(digits, (size_t)n, "", 0, RK_AT({node.lineno}));'
+                )
+            return result
         if name == "argc":
             return Value("i64", "rk_argc")
         if name == "arg":
@@ -383,26 +392,27 @@ class Expressions(Emitter):
             return Value("void", "")
         return self.temp(fn.result, call, owned=True)
 
+    @staticmethod
+    def scalar_format(node, value, operation):
+        t, code = value.type, value.code
+        if t == "str":
+            return "%s", code + ".data"
+        if t == "bool":
+            return "%s", f'({code} ? "True" : "False")'
+        if t == "f64":
+            return "%.17g", code
+        if t in INTEGERS:
+            if t.startswith("u"):
+                return "%llu", f"(unsigned long long){code}"
+            return "%lld", f"(long long){code}"
+        fail(node, f"{operation} için metin, bool veya sayı bekleniyor")
+
     def print_values(self, node: ast.Call) -> Value:
         formats, args = [], []
         for arg in node.args:
-            value = self.expr(arg)
-            t, code = value.type, value.code
-            if t == "str":
-                formats.append("%s")
-                args.append(code + ".data")
-            elif t == "bool":
-                formats.append("%s")
-                args.append(f'({code} ? "True" : "False")')
-            elif t == "f64":
-                formats.append("%.17g")
-                args.append(code)
-            elif t in INTEGERS:
-                signed = t.startswith("i")
-                formats.append("%lld" if signed else "%llu")
-                args.append(f"({'long long' if signed else 'unsigned long long'}){code}")
-            else:
-                fail(arg, "print için metin, bool veya sayı bekleniyor")
+            fmt, value = self.scalar_format(arg, self.expr(arg), "print")
+            formats.append(fmt)
+            args.append(value)
         fmt = c_string(" ".join(formats) + "\n")
         self.emit("printf(" + ", ".join([fmt] + args) + ");")
         return Value("void", "")

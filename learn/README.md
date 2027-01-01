@@ -26,3 +26,9 @@ Siteyi Retak üretir. `index.rtk` ve `dersler.rtk` sayfaları, `cizim.rtk` çizi
 ## Testler
 
 Playwright ile Chromium kurulu ortamda `python3 tests/learn_smoke.py` tüm konu örneklerini ve çözümlerini derler. Masaüstü örneklerinin pencerelerini de açmak için GTK 3 ve Xvfb bulunan Linux ortamında `RETAK_TEST_XVFB=1 xvfb-run -a python3 tests/learn_smoke.py` kullan. Siteye ait iş akışı testler geçince GitHub Pages’e yükler.
+
+## forAI
+
+[İngilizce başvuru kaynağı](forAI/README.md) hem insanlar hem kod üreten araçlar için tek kaynaktır. Yeni örnekler eklerken her programı ayrı bir `retak`, `rtks` veya `rtkjs` kod bloğunda yaz. `python3 -m unittest discover -s tests -p test_for_ai.py` bu blokları sınar.
+
+`make learn` aynı belgeden `forAI/index.html`, `forAI/README.md` ve `llms-full.txt` üretir. `llms.txt` doğrudan bağlantıları içerir. Kurulum sayfasındaki VSIX ile Linux arşivi de aynı derlemede hazırlanır.

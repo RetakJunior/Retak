@@ -46,6 +46,30 @@ class FeatureTests(unittest.TestCase):
             self.assertNotIn("Sanitizer", result.stderr)
         return result.stdout
 
+    def test_owned_strings(self):
+        source = """
+            def label(n: int) -> str {
+                return "🦊 " + str(n)
+            }
+            words: list[str] = [label(42), "ç"]
+            saved = words[0]
+            words[0] += words.pop()
+            assert saved == "🦊 42"
+            assert len(words[0]) == 5
+            s = "" + words[0] + ""
+            s += s
+            words.clear()
+            assert s == "🦊 42ç🦊 42ç"
+            for (i in range(100)) { s = label(i) + str(True) }
+            print(str(s), str(False), str(1.25))
+            print(str(u64(18446744073709551615)), str(-9223372036854775808))
+        """
+        for level in ("0", "3"):
+            self.assertEqual(
+                self.execute(self.compile(source, level)),
+                "🦊 99True False 1.25\n18446744073709551615 -9223372036854775808\n",
+            )
+
     def test_modules(self):
         self.module(
             "pkg/scale.rtk",

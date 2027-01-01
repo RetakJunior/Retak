@@ -133,6 +133,8 @@ def verify_worker(page, url):
         expect(page.locator("#console")).to_contain_text(expected, timeout=60000)
 
     run("n: u8 = 255\nn++", "u8 taşması")
+    run('s = "🦊 " + str(42)\ns += str(True)\nprint(s)', "🦊 42True")
+    run('s = "x"\nwhile (True) { s += s }', "bellek sınırı")
     run("for (i = 1, i++, i =< 3) { print(i) }", "1 2 3")
     run('import retak.sqlite as db\nprint(db.query("SELECT 42", [])[0])', "42")
     run('import retak.web as web\nweb.open {\n?ad = "Ada"\n<h1>?ad</h1>\n}', "<h1>Ada</h1>")
@@ -159,6 +161,16 @@ def main():
         page = browser.new_page(viewport={"width": 360, "height": 780}, reduced_motion="reduce")
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url)
+        page.click("#menu")
+        page.click('nav a[href="forAI/index.html"]')
+        expect(page.locator("h1")).to_have_text("Retak forAI")
+        expect(page.locator("main h2")).to_have_count(20)
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        markdown = (ROOT / "learn/forAI/README.md").read_bytes()
+        for name in ("forAI/README.md", "llms-full.txt"):
+            assert page.request.get(url + name).body() == markdown
+        assert page.request.get(url + "retak.vsix").body() == (ROOT / "dist/retak.vsix").read_bytes()
         page.goto(url)
         examples = page.locator('article[id^="konu-"]').evaluate_all("""pages=>pages.map(p=>{
             const blocks=[...p.querySelectorAll('.code code')].map(el=>el.textContent);

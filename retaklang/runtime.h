@@ -89,6 +89,24 @@ static inline void rk_str_drop(rk_str *s) {
     if (s->refs && --*s->refs == 0) rk_free(s->refs);
 }
 
+static inline rk_str rk_join_bytes(const char *a, size_t n, const char *b, size_t m, rk_site line) {
+    size_t limit = SIZE_MAX - sizeof(size_t) - 1;
+    if (n > limit || m > limit - n) rk_fail(line, "metin boyutu aşıldı");
+    size_t *refs = rk_resize(NULL, sizeof(size_t) + n + m + 1, line);
+    *refs = 1;
+    char *data = (char *)(refs + 1);
+    memcpy(data, a, n);
+    memcpy(data + n, b, m);
+    data[n + m] = 0;
+    return (rk_str){data, refs};
+}
+
+static inline rk_str rk_concat(rk_str a, rk_str b, rk_site line) {
+    if (!*a.data) return rk_str_keep(b);
+    if (!*b.data) return rk_str_keep(a);
+    return rk_join_bytes(a.data, strlen(a.data), b.data, strlen(b.data), line);
+}
+
 static bool rk_utf8(const unsigned char *p, size_t len);
 
 static inline rk_str rk_arg(uint64_t i, rk_site line) {

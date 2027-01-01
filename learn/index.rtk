@@ -11,6 +11,7 @@ def üst() {
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Retak öğren · Uygulamalı Türkçe dersler</title>
+<link rel="alternate" type="text/markdown" href="forAI/README.md" title="Retak forAI">
 <meta name="description" content="Retak programlama dilini 90 dersle öğren. Kodları dene, soruları çöz ve kendi web sayfanı oluştur.">
 <link rel="stylesheet" href="index.css"><script defer src="index.js"></script>
 </head><body id="anasayfa">""")
@@ -18,7 +19,7 @@ def üst() {
     web.html("""<header><div class="wrap bar">
 <a class="brand" href="#anasayfa"><svg viewBox="-2 0 36 27" aria-hidden="true"><use href="#tilki"/></svg>Retak</a>
 <nav id="nav"><a href="#dersler">Dersler</a><a href="#editor">Playground</a><a href="#ornekler">Örnekler</a>
-<a href="https://github.com/RetakJunior/Retak/blob/main/docs/DIL.md">Dil kılavuzu <span>↗</span></a></nav>
+<a href="https://github.com/RetakJunior/Retak/blob/main/docs/DIL.md">Dil kılavuzu <span>↗</span></a><a href="forAI/index.html">forAI</a></nav>
 <div class="actions">
 <button id="tema" aria-label="Açık ve koyu tema arasında geçiş yap" title="Temayı değiştir">
 <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
@@ -196,14 +197,16 @@ def editor() {
 def kurulum() {
     web.html("""<article id="kurulum"><span class="tag">LINUX · x86-64</span><h1>Retak kurulumu</h1>
 <p>Git, Make, Python 3.11 veya üstü, GCC ya da Clang ve C geliştirme dosyalarını hazırla. Komutları terminalde sırayla çalıştır.</p>
+<p>Hazır paketler · <a class="install-link" download href="retak.vsix">VS Code uzantısını indir</a> · <a class="install-link" download href="Retak-0.6.2-linux.zip">Linux kurulum paketini indir</a></p>
+<p>VS Code’da Extensions → … → Install from VSIX… ile retak.vsix dosyasını seç. Programları çalıştırmak için Linux paketini aç ve klasöründe <code>python3 install.py</code> çalıştır. Kaynaktan kurulum için aşağıdaki adımları izle.</p>
 <h3>1. Kaynağı indir ve dene</h3>""")
     kod("Terminal", """git clone https://github.com/RetakJunior/Retak.git
 cd Retak
 ./retak --version""")
     web.html('<p>Bu klasörde ./retak ile program çalıştırabilirsin. Her dizinden retak komutunu kullanmak için kuruluma devam et.</p><h3>2. Paketi oluştur ve kur</h3>')
     kod("Terminal", """make package
-python3 -m zipfile -e dist/Retak-0.6.0-linux.zip build/kurulum
-python3 build/kurulum/Retak-0.6.0-linux/install.py
+python3 -m zipfile -e dist/Retak-0.6.2-linux.zip build/kurulum
+python3 build/kurulum/Retak-0.6.2-linux/install.py
 retak --version""")
     web.html("""<p>VS Code kullanıyorsan kurulum komutunun sonuna <code>--vscode</code> ekle. Komut bulunamazsa <code>~/.local/bin</code> dizinini PATH’e ekleyip yeni bir terminal aç.</p>
 <h3>3. İlk dosyanı çalıştır</h3><p>Boş bir klasörde dene.rtk oluştur. İlk dersin kodunu bu dosyaya kaydet. Terminali aynı klasörde açıp <code>retak dene.rtk</code> çalıştır.</p>
@@ -231,6 +234,6 @@ def main() {
         sayfa(d)
     }
     web.html("""<div class="paging"><a id="prev" href="#dersler">← Dersler</a><a class="btn primary" id="next" href="#dersler">Sonraki ders →</a></div></div></div>
-</main><footer class="wrap"><span>Retak 0.6.0 · Deneysel</span><a href="https://github.com/RetakJunior/Retak/tree/main/learn">Bu site Retak ile yazıldı ↗</a></footer>
+</main><footer class="wrap"><span>Retak 0.6.2 · Deneysel</span><a href="https://github.com/RetakJunior/Retak/tree/main/learn">Bu site Retak ile yazıldı ↗</a></footer>
 </body></html>""")
 }

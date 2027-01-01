@@ -108,7 +108,7 @@ class Compiler(Expressions):
             value = self.binary(node, node.op, old, self.expr(node.value, t))
             for check in checks:
                 self.bounds(*check)
-            self.emit(f"{location.code} = {value.code};")
+            self.assign(location, value)
         elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
             self.call(node.value)
         elif isinstance(node, ast.Return):

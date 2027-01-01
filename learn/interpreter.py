@@ -122,6 +122,8 @@ class Machine:
         return base, index
 
     def binary(self, n, a, b, t):
+        if isinstance(a, str) and isinstance(n.op, ast.Add):
+            self.allocate(len(a) + len(b))
         if isinstance(n.op, (ast.LShift, ast.RShift)) and (
             not 0 <= b < int(t[1:]) or isinstance(n.op, ast.LShift) and a < 0
         ):
@@ -211,6 +213,8 @@ class Machine:
             return self.write(" ".join(map(display, args)) + "\n")
         if name == "len":
             return len(args[0])
+        if name == "str":
+            return display(args[0])
         if name == "range":
             return range(*args)
         if name == "argc":

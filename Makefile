@@ -33,13 +33,14 @@ test-web:
 	$(PYTHON) tests/web_smoke.py
 
 .PHONY: learn
-learn:
+learn: package
 	$(PYTHON) retak web build learn/index.rtk -o build/learn
 	cat learn/browser.js >> build/learn/index.js
 	cat learn/academy.js learn/studio.js >> build/learn/index.js
 	$(PYTHON) tools/playground.py
+	$(PYTHON) tools/reference.py
 
 .PHONY: learn-package
 learn-package: learn
 	mkdir -p dist
-	$(PYTHON) -m zipfile -c dist/Retak-0.6.0-akademi.zip build/learn
+	$(PYTHON) -m zipfile -c dist/Retak-0.6.2-akademi.zip build/learn

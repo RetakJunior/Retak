@@ -2,7 +2,7 @@
   "name": "retak",
   "displayName": "Retak",
   "description": "Write, check and run Retak programs. Preview web pages with Retak styles and browser scripts.",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "icon": "icons/logo.png",
   "repository": {
     "type": "git",
@@ -10,9 +10,14 @@
     "directory": "vscode"
   },
   "publisher": "RetakJunior",
+  "homepage": "https://retakjunior.github.io/Retak/",
+  "bugs": { "url": "https://github.com/RetakJunior/Retak/issues" },
+  "keywords": ["retak", "rtk", "rtks", "rtkjs", "syntax highlighting", "web preview"],
+  "galleryBanner": { "color": "#262338", "theme": "dark" },
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages"],
   "main": "./extension.js",
+  "files": ["extension.js", "*.json", "icons/*.svg", "icons/*.png"],
   "capabilities": {
     "untrustedWorkspaces": { "supported": false },
     "virtualWorkspaces": { "supported": false }
